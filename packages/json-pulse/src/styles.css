@@ -1,35 +1,42 @@
-/* json-pulse default design tokens (light & dark / shadcn compatible) */
+/* json-pulse DevTools stylesheet — zero deps, light/dark & shadcn compatible */
+
 :root,
 [data-jp-theme='light'] {
   --jp-bg: var(--background, #ffffff);
+  --jp-bg-subtle: var(--muted, #f8f8fa);
   --jp-bg-hover: var(--muted, #f4f4f5);
   --jp-bg-selected: var(--accent, #e4e4e7);
   --jp-fg: var(--foreground, #18181b);
   --jp-fg-muted: var(--muted-foreground, #71717a);
   --jp-border: var(--border, #e4e4e7);
 
-  --jp-key: #7c3aed;
+  --jp-key: #6d28d9;
+  --jp-index: #71717a;
   --jp-string: #15803d;
   --jp-number: #1d4ed8;
   --jp-boolean: #b45309;
   --jp-null: #71717a;
   --jp-punctuation: #a1a1aa;
+  --jp-url: #0284c7;
 
-  --jp-flash-updated: rgba(245, 158, 11, 0.28);
-  --jp-flash-added: rgba(34, 197, 94, 0.22);
+  --jp-flash-updated: rgba(245, 158, 11, 0.34);
+  --jp-flash-added: rgba(34, 197, 94, 0.26);
   --jp-streaming-accent: #2563eb;
   --jp-match-bg: rgba(250, 204, 21, 0.42);
-  --jp-match-active-bg: rgba(245, 158, 11, 0.72);
+  --jp-match-active-bg: rgba(245, 158, 11, 0.78);
 
   --jp-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+  --jp-font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --jp-font-size: 13px;
   --jp-row-height: 24px;
   --jp-indent: 16px;
+  --jp-radius: 8px;
 }
 
 .dark,
 [data-jp-theme='dark'] {
   --jp-bg: var(--background, #09090b);
+  --jp-bg-subtle: var(--muted, #111114);
   --jp-bg-hover: var(--muted, #18181b);
   --jp-bg-selected: var(--accent, #27272a);
   --jp-fg: var(--foreground, #f4f4f5);
@@ -37,15 +44,577 @@
   --jp-border: var(--border, #27272a);
 
   --jp-key: #c4b5fd;
+  --jp-index: #71717a;
   --jp-string: #86efac;
   --jp-number: #93c5fd;
   --jp-boolean: #fcd34d;
   --jp-null: #a1a1aa;
   --jp-punctuation: #71717a;
+  --jp-url: #38bdf8;
 
-  --jp-flash-updated: rgba(245, 158, 11, 0.32);
-  --jp-flash-added: rgba(34, 197, 94, 0.25);
+  --jp-flash-updated: rgba(245, 158, 11, 0.36);
+  --jp-flash-added: rgba(34, 197, 94, 0.28);
   --jp-streaming-accent: #60a5fa;
   --jp-match-bg: rgba(250, 204, 21, 0.28);
-  --jp-match-active-bg: rgba(245, 158, 11, 0.62);
+  --jp-match-active-bg: rgba(245, 158, 11, 0.65);
+}
+
+.jp-root {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--jp-bg);
+  color: var(--jp-fg);
+  border: 1px solid var(--jp-border);
+  border-radius: var(--jp-radius);
+  font-family: var(--jp-font-mono);
+  font-size: var(--jp-font-size);
+  line-height: 1.4;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.jp-root *,
+.jp-root *::before,
+.jp-root *::after {
+  box-sizing: border-box;
+}
+
+/* Toolbar */
+.jp-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--jp-bg-subtle);
+  border-bottom: 1px solid var(--jp-border);
+  font-family: var(--jp-font-sans);
+  font-size: 12px;
+  user-select: none;
+}
+
+.jp-toolbar-left,
+.jp-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.jp-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--jp-fg-muted);
+  background: var(--jp-bg);
+  border: 1px solid var(--jp-border);
+}
+
+.jp-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--jp-fg-muted);
+}
+
+.jp-status-complete .jp-status-dot {
+  background: #22c55e;
+}
+
+.jp-status-streaming {
+  color: var(--jp-streaming-accent);
+  border-color: color-mix(in srgb, var(--jp-streaming-accent) 40%, var(--jp-border));
+}
+
+.jp-status-streaming .jp-status-dot {
+  background: var(--jp-streaming-accent);
+  animation: jp-pulse 1s ease-in-out infinite;
+}
+
+.jp-status-repaired .jp-status-dot {
+  background: #f59e0b;
+}
+
+.jp-meta {
+  color: var(--jp-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.jp-feedback {
+  color: var(--jp-streaming-accent);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 240px;
+}
+
+.jp-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  height: 22px;
+  border: 1px solid var(--jp-border);
+  border-radius: 5px;
+  background: var(--jp-bg);
+  color: var(--jp-fg-muted);
+  font-family: var(--jp-font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.jp-tool-btn:hover:not(:disabled) {
+  background: var(--jp-bg-hover);
+  color: var(--jp-fg);
+}
+
+.jp-tool-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.jp-tool-btn-active {
+  color: var(--jp-streaming-accent);
+  border-color: var(--jp-streaming-accent);
+}
+
+.jp-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 14px;
+  height: 15px;
+  padding: 0 3px;
+  border-radius: 3px;
+  border: 1px solid var(--jp-border);
+  font-family: var(--jp-font-mono);
+  font-size: 10px;
+  line-height: 1;
+}
+
+/* Search Bar */
+.jp-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  background: var(--jp-bg-subtle);
+  border-bottom: 1px solid var(--jp-border);
+  font-family: var(--jp-font-sans);
+}
+
+.jp-search-input {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--jp-border);
+  border-radius: 5px;
+  background: var(--jp-bg);
+  color: var(--jp-fg);
+  font-family: var(--jp-font-mono);
+  font-size: 12px;
+  outline: none;
+}
+
+.jp-search-input:focus {
+  border-color: var(--jp-streaming-accent);
+}
+
+.jp-search-count {
+  font-size: 11px;
+  color: var(--jp-fg-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Viewport & Virtual Canvas */
+.jp-viewport {
+  position: relative;
+  overflow: auto;
+  outline: none;
+  padding: 4px 0;
+}
+
+.jp-viewport:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--jp-streaming-accent);
+}
+
+.jp-canvas {
+  position: relative;
+  width: 100%;
+  min-width: max-content;
+}
+
+.jp-window {
+  position: relative;
+  width: 100%;
+  will-change: transform;
+}
+
+.jp-empty {
+  padding: 20px 14px;
+  color: var(--jp-fg-muted);
+  font-size: 12px;
+}
+
+/* Tree Row */
+.jp-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 12px;
+  white-space: nowrap;
+  cursor: default;
+  user-select: text;
+}
+
+.jp-row:hover {
+  background: var(--jp-bg-hover);
+}
+
+.jp-row-selected,
+.jp-row-selected:hover {
+  background: var(--jp-bg-selected);
+}
+
+.jp-row-streaming {
+  box-shadow: inset 2px 0 0 var(--jp-streaming-accent);
+}
+
+.jp-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--jp-fg-muted);
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 100ms ease, color 100ms ease;
+}
+
+.jp-chevron:hover {
+  color: var(--jp-fg);
+}
+
+.jp-chevron-open {
+  transform: rotate(90deg);
+}
+
+.jp-chevron-spacer {
+  display: inline-block;
+  width: 16px;
+  flex-shrink: 0;
+}
+
+.jp-key-wrap {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.jp-key {
+  color: var(--jp-key);
+  font-weight: 500;
+}
+
+.jp-index {
+  color: var(--jp-index);
+  font-variant-numeric: tabular-nums;
+}
+
+.jp-colon {
+  color: var(--jp-punctuation);
+  margin-right: 4px;
+}
+
+.jp-pending-key {
+  color: var(--jp-fg-muted);
+  font-style: italic;
+}
+
+/* Values */
+.jp-value-wrap {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.jp-container-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.jp-punct {
+  color: var(--jp-punctuation);
+}
+
+.jp-preview {
+  color: var(--jp-fg-muted);
+}
+
+.jp-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 5px;
+  height: 16px;
+  border-radius: 4px;
+  background: var(--jp-bg-subtle);
+  border: 1px solid var(--jp-border);
+  color: var(--jp-fg-muted);
+  font-family: var(--jp-font-sans);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.jp-val-string {
+  display: inline-flex;
+  align-items: center;
+  color: var(--jp-string);
+}
+
+.jp-quote {
+  opacity: 0.65;
+}
+
+.jp-ellipsis {
+  color: var(--jp-fg-muted);
+}
+
+.jp-url {
+  color: var(--jp-url);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.jp-date {
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+}
+
+.jp-color-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 5px;
+  border-radius: 2px;
+  border: 1px solid var(--jp-border);
+  flex-shrink: 0;
+}
+
+.jp-val-number {
+  color: var(--jp-number);
+  font-variant-numeric: tabular-nums;
+}
+
+.jp-val-boolean {
+  color: var(--jp-boolean);
+  font-weight: 500;
+}
+
+.jp-val-null,
+.jp-val-pending,
+.jp-val-circular {
+  color: var(--jp-null);
+  font-style: italic;
+}
+
+.jp-expand-str-btn {
+  margin-left: 6px;
+  padding: 0 5px;
+  height: 16px;
+  border: 1px solid var(--jp-border);
+  border-radius: 4px;
+  background: var(--jp-bg-subtle);
+  color: var(--jp-fg-muted);
+  font-family: var(--jp-font-sans);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.jp-expand-str-btn:hover {
+  color: var(--jp-fg);
+  border-color: var(--jp-fg-muted);
+}
+
+/* Hover Row Quick Actions */
+.jp-row-actions {
+  position: sticky;
+  right: 8px;
+  margin-left: auto;
+  padding-left: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 100ms ease;
+}
+
+.jp-row:hover .jp-row-actions,
+.jp-row-selected .jp-row-actions {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.jp-action-btn {
+  padding: 0 5px;
+  height: 17px;
+  border: 1px solid var(--jp-border);
+  border-radius: 4px;
+  background: var(--jp-bg);
+  color: var(--jp-fg-muted);
+  font-family: var(--jp-font-sans);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.jp-action-btn:hover {
+  color: var(--jp-fg);
+  border-color: var(--jp-fg-muted);
+}
+
+/* Search Highlights */
+.jp-match {
+  background: var(--jp-match-bg);
+  color: inherit;
+  border-radius: 2px;
+  padding: 0 1px;
+}
+
+.jp-match-active {
+  background: var(--jp-match-active-bg);
+  box-shadow: 0 0 0 1px var(--jp-match-active-bg);
+}
+
+/* Streaming Indicators */
+.jp-caret {
+  display: inline-block;
+  width: 6px;
+  height: 13px;
+  margin-left: 2px;
+  vertical-align: -2px;
+  border-radius: 1px;
+  background: var(--jp-streaming-accent);
+  animation: jp-blink 0.8s steps(2, start) infinite;
+}
+
+.jp-stream-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 4px;
+  border-radius: 999px;
+  background: var(--jp-streaming-accent);
+  animation: jp-pulse 1s ease-in-out infinite;
+}
+
+/* Long String Popover */
+.jp-popover-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.jp-popover {
+  width: min(100%, 560px);
+  max-height: 85%;
+  display: flex;
+  flex-direction: column;
+  background: var(--jp-bg);
+  border: 1px solid var(--jp-border);
+  border-radius: var(--jp-radius);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+}
+
+.jp-popover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--jp-bg-subtle);
+  border-bottom: 1px solid var(--jp-border);
+}
+
+.jp-popover-path {
+  font-size: 12px;
+  color: var(--jp-fg-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.jp-popover-body {
+  margin: 0;
+  padding: 12px;
+  overflow: auto;
+  font-family: var(--jp-font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--jp-fg);
+}
+
+/* DevTools Diff Flash Animations (alternating phases restart cleanly without reflow) */
+.jp-flash-added-a {
+  animation: jp-added-a 900ms ease-out;
+}
+.jp-flash-added-b {
+  animation: jp-added-b 900ms ease-out;
+}
+.jp-flash-updated-a {
+  animation: jp-updated-a 900ms ease-out;
+}
+.jp-flash-updated-b {
+  animation: jp-updated-b 900ms ease-out;
+}
+
+@keyframes jp-added-a {
+  0% { background-color: var(--jp-flash-added); }
+  100% { background-color: transparent; }
+}
+@keyframes jp-added-b {
+  0% { background-color: var(--jp-flash-added); }
+  100% { background-color: transparent; }
+}
+@keyframes jp-updated-a {
+  0% { background-color: var(--jp-flash-updated); }
+  100% { background-color: transparent; }
+}
+@keyframes jp-updated-b {
+  0% { background-color: var(--jp-flash-updated); }
+  100% { background-color: transparent; }
+}
+@keyframes jp-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+@keyframes jp-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.85); }
 }

@@ -10,6 +10,9 @@ export default defineConfig([
     clean: true,
     sourcemap: true,
     minify: true,
+    banner: {
+      js: '"use client";',
+    },
     deps: {
       neverBundle: ['react', 'react-dom', 'react/jsx-runtime'],
     },
