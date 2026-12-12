@@ -3,12 +3,12 @@ import { CheckIcon, CopyIcon } from './Icons';
 
 interface CodeBlockProps {
   code: string;
-  filename?: string;
   onCopied?: (message: string) => void;
 }
 
+// Ordered tokenizer: comments, strings, JSX tags, JSX attributes, keywords, numbers
 const TOKEN_RE =
-  /(\/\/[^\n]*|'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|`(?:\\.|[^`\\])*`|\b(?:import|export|from|function|return|const|let|async|await|while|if|break|type|as|true|false|null|undefined|new)\b|<\/?[A-Za-z][A-Za-z0-9._-]*|\b\d+(?:\.\d+)?\b)/g;
+  /(\/\/[^\n]*|'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|`(?:\\.|[^`\\])*`|<\/?[A-Za-z][A-Za-z0-9._-]*|\b[a-z][A-Za-z0-9]*(?==)|\b(?:import|export|from|function|return|const|let|type|as|true|false|null|undefined|new)\b|\b\d+(?:\.\d+)?\b)/g;
 
 function highlightLine(line: string, lineIndex: number): ReactNode[] {
   const parts: ReactNode[] = [];
@@ -22,18 +22,23 @@ function highlightLine(line: string, lineIndex: number): ReactNode[] {
       parts.push(line.slice(lastIndex, match.index));
     }
     const token = match[0];
+    const nextChar = line[match.index + token.length];
     let cls = '';
+
     if (token.startsWith('//')) {
       cls = 'tok-com';
     } else if (token.startsWith("'") || token.startsWith('"') || token.startsWith('`')) {
       cls = 'tok-str';
     } else if (token.startsWith('<')) {
       cls = 'tok-tag';
+    } else if (nextChar === '=' && /^[a-z][A-Za-z0-9]*$/.test(token)) {
+      cls = 'tok-prop';
     } else if (/^\d/.test(token)) {
       cls = 'tok-num';
     } else {
       cls = 'tok-kw';
     }
+
     parts.push(
       <span key={`${lineIndex}-${tokIndex++}`} className={cls}>
         {token}
@@ -48,9 +53,8 @@ function highlightLine(line: string, lineIndex: number): ReactNode[] {
   return parts;
 }
 
-export function CodeBlock({ code, filename, onCopied }: CodeBlockProps) {
+export function CodeBlock({ code, onCopied }: CodeBlockProps) {
   const [copied, setCopied] = useState(false);
-
   const lines = useMemo(() => code.split('\n'), [code]);
 
   const handleCopy = () => {
@@ -60,52 +64,31 @@ export function CodeBlock({ code, filename, onCopied }: CodeBlockProps) {
       // ignore clipboard errors
     }
     setCopied(true);
-    onCopied?.(filename ? `Copied ${filename}` : 'Copied snippet');
-    window.setTimeout(() => setCopied(false), 1600);
+    onCopied?.('Copied snippet');
+    window.setTimeout(() => setCopied(false), 1200);
   };
 
   return (
-    <div className="rounded-lg border border-[var(--ds-grid-line)] bg-[var(--ds-bg-code)] overflow-hidden">
-      <div className="flex items-center justify-between gap-2 px-3.5 py-2 border-b border-[var(--ds-grid-line)] bg-[var(--ds-bg-surface)]">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="flex items-center gap-1.5" aria-hidden="true">
-            <span className="w-2 h-2 rounded-full bg-[var(--ds-border-strong)]" />
-            <span className="w-2 h-2 rounded-full bg-[var(--ds-border-strong)]" />
-            <span className="w-2 h-2 rounded-full bg-[var(--ds-border-strong)]" />
-          </span>
-          <span className="font-mono text-[11.5px] text-[var(--ds-fg-muted)] truncate pl-1">
-            {filename ?? 'snippet.tsx'}
-          </span>
-        </div>
-        <button
-          type="button"
-          onClick={handleCopy}
-          className="inline-flex items-center gap-1.5 px-2.5 h-6.5 rounded-md border border-[var(--ds-grid-line)] bg-[var(--ds-bg-page)] text-[11px] font-medium text-[var(--ds-fg-muted)] hover:text-[var(--ds-fg)] hover:border-[var(--ds-border-strong)] transition-colors cursor-pointer shrink-0"
-        >
-          {copied ? (
-            <>
-              <CheckIcon className="w-3 h-3 text-emerald-500" />
-              <span className="text-emerald-600 dark:text-[#50e3c2]">Copied</span>
-            </>
-          ) : (
-            <>
-              <CopyIcon className="w-3 h-3" />
-              <span>Copy</span>
-            </>
-          )}
-        </button>
-      </div>
-      <pre className="p-4 overflow-x-auto font-mono text-[12px] leading-[1.68] text-[var(--ds-fg)] m-0">
+    <div className="relative rounded-[8px] border border-[var(--border)] bg-[var(--bg-subtle)]">
+      <button
+        type="button"
+        onClick={handleCopy}
+        aria-label="Copy code"
+        title="Copy code"
+        className="absolute top-2.5 right-2.5 inline-flex items-center justify-center w-8 h-8 rounded-[6px] text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg)] transition-colors duration-150 cursor-pointer"
+      >
+        {copied ? (
+          <CheckIcon className="w-4 h-4 text-[var(--fg)]" />
+        ) : (
+          <CopyIcon className="w-4 h-4" />
+        )}
+      </button>
+
+      <pre className="m-0 p-4 pr-12 overflow-x-auto jp-clean-scroll font-mono text-[13px] leading-[1.65] text-[var(--fg)]">
         <code>
           {lines.map((line, idx) => (
-            <div key={idx} className="flex min-h-[1.68em]">
-              <span
-                className="select-none w-7 pr-3 text-right text-[11px] tabular-nums text-[var(--ds-fg-muted)]/45 shrink-0"
-                aria-hidden="true"
-              >
-                {idx + 1}
-              </span>
-              <span className="flex-1">{highlightLine(line, idx)}</span>
+            <div key={idx} className="min-h-[1.65em]">
+              {highlightLine(line, idx)}
             </div>
           ))}
         </code>
