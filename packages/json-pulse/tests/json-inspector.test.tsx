@@ -221,4 +221,209 @@ describe('<JsonInspector />', () => {
     fireEvent.click(screen.getByRole('button', { name: /close string preview/i }));
     expect(screen.queryByRole('dialog')).toBeNull();
   });
+
+  it('preserves exact 1-to-1 search highlight indices in multiline strings with control characters', () => {
+    render(
+      <JsonInspector
+        value={{
+          note: 'line1\n\n  \t  target_a\r\n   target_b',
+        }}
+      />,
+    );
+
+    const tree = screen.getByRole('tree');
+    fireEvent.keyDown(tree, { key: '/' });
+    const searchInput = screen.getByRole('textbox', {
+      name: /search json keys and values/i,
+    });
+    fireEvent.change(searchInput, { target: { value: 'target' } });
+
+    const marks = Array.from(document.querySelectorAll('mark.jp-match'));
+    expect(marks).toHaveLength(2);
+    expect(marks.map((m) => m.textContent)).toEqual(['target', 'target']);
+
+    const noteRow = document.querySelector('[data-jp-path="$.note"]');
+    expect(noteRow?.textContent).toContain('↵');
+    expect(noteRow?.textContent).toContain('␍');
+    expect(noteRow?.textContent).toContain('⇥');
+  });
+
+  it('sorts object keys alphabetically when sortKeys is enabled', () => {
+    render(
+      <JsonInspector
+        sortKeys
+        expandDepth={3}
+        value={{
+          zebra: 1,
+          alpha: { b: 2, a: 1 },
+          middle: 3,
+        }}
+      />,
+    );
+
+    const paths = Array.from(document.querySelectorAll('[role="treeitem"]')).map((el) =>
+      el.getAttribute('data-jp-path'),
+    );
+    expect(paths).toEqual([
+      '$',
+      '$.alpha',
+      '$.alpha.a',
+      '$.alpha.b',
+      '$.middle',
+      '$.zebra',
+    ]);
+  });
+
+  it('copies full formatted JSON from the toolbar Copy button and shows Copied JSON toast', () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    });
+    const onCopyValue = vi.fn();
+    const payload = { hello: 'world', count: 3 };
+
+    const { rerender } = render(
+      <JsonInspector value={payload} onCopyValue={onCopyValue} />,
+    );
+
+    const copyBtn = screen.getByRole('button', { name: 'Copy' });
+    expect((copyBtn as HTMLButtonElement).disabled).toBe(false);
+    fireEvent.click(copyBtn);
+
+    expect(writeText).toHaveBeenCalledWith(JSON.stringify(payload, null, 2));
+    expect(onCopyValue).toHaveBeenCalledWith(payload, '$');
+    expect(screen.getByRole('status').textContent).toBe('Copied JSON');
+
+    rerender(<JsonInspector partial="" />);
+    expect((screen.getByRole('button', { name: 'Copy' }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('focuses the viewport when clicking a row, but not when clicking a link or popover button', () => {
+    const onCopyPath = vi.fn();
+    render(
+      <JsonInspector
+        expandDepth={2}
+        value={{
+          first: 'one',
+          website: 'https://jsonpulse.dev',
+          long: 'X'.repeat(200),
+        }}
+        onCopyPath={onCopyPath}
+      />,
+    );
+
+    const tree = screen.getByRole('tree');
+    expect(document.activeElement).not.toBe(tree);
+
+    // Clicking a row selects it and focuses `.jp-viewport` so shortcuts work immediately
+    const firstRow = document.querySelector('[data-jp-path="$.first"]')!;
+    fireEvent.click(firstRow);
+    expect(document.activeElement).toBe(tree);
+
+    fireEvent.keyDown(tree, { key: 'p' });
+    expect(onCopyPath).toHaveBeenCalledWith('$.first');
+
+    // Clicking a link should not steal focus onto `.jp-viewport`
+    tree.blur();
+    expect(document.activeElement).not.toBe(tree);
+    fireEvent.click(screen.getByRole('link', { name: 'https://jsonpulse.dev' }));
+    expect(document.activeElement).not.toBe(tree);
+
+    // Clicking the string inspect popover button should not focus `.jp-viewport`
+    fireEvent.click(screen.getByRole('button', { name: /\+200 chars/i }));
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    expect(document.activeElement).not.toBe(tree);
+  });
+
+  it('pauses followStream when user scrolls up and resumes when scrolling back to bottom', () => {
+    const makeStream = (count: number) =>
+      `[${Array.from({ length: count }, (_, i) => `"item_${i}"`).join(',')}, "streaming_tail`;
+
+    const { rerender } = render(
+      <JsonInspector
+        partial={makeStream(12)}
+        followStream
+        expandDepth={2}
+        height={120}
+        rowHeight={24}
+      />,
+    );
+
+    const tree = screen.getByRole('tree');
+    Object.defineProperty(tree, 'clientHeight', { value: 120, configurable: true });
+
+    // Advance stream: followStream scrolls down toward the active streaming item
+    rerender(
+      <JsonInspector
+        partial={makeStream(20)}
+        followStream
+        expandDepth={2}
+        height={120}
+        rowHeight={24}
+      />,
+    );
+    const followedTop = tree.scrollTop;
+    expect(followedTop).toBeGreaterThan(200);
+
+    // User scrolls up manually -> followStream pauses
+    tree.scrollTop = 24;
+    fireEvent.scroll(tree);
+
+    rerender(
+      <JsonInspector
+        partial={makeStream(30)}
+        followStream
+        expandDepth={2}
+        height={120}
+        rowHeight={24}
+      />,
+    );
+    expect(tree.scrollTop).toBe(24);
+
+    // User scrolls back to bottom -> followStream resumes
+    // 32 rows (root + 30 items + streaming tail) * 24px = 768px; bottom scrollTop = 768 - 120 = 648
+    tree.scrollTop = 648;
+    fireEvent.scroll(tree);
+
+    rerender(
+      <JsonInspector
+        partial={makeStream(40)}
+        followStream
+        expandDepth={2}
+        height={120}
+        rowHeight={24}
+      />,
+    );
+    expect(tree.scrollTop).toBeGreaterThan(648);
+  });
+
+  it('resets selectedPath cleanly when switching documents if selected path disappears', () => {
+    const onSelect = vi.fn();
+    const { rerender } = render(
+      <JsonInspector
+        value={{ oldKey: 'alpha', shared: 1 }}
+        onSelect={onSelect}
+      />,
+    );
+
+    const oldRow = document.querySelector('[data-jp-path="$.oldKey"]')!;
+    fireEvent.click(oldRow);
+    expect(oldRow.getAttribute('aria-selected')).toBe('true');
+
+    rerender(
+      <JsonInspector
+        value={{ brandNew: 'beta' }}
+        onSelect={onSelect}
+      />,
+    );
+
+    expect(onSelect).toHaveBeenLastCalledWith(null, null);
+    expect(document.querySelector('[aria-selected="true"]')).toBeNull();
+
+    // Keyboard navigation still works cleanly from the top of the new document
+    const tree = screen.getByRole('tree');
+    fireEvent.keyDown(tree, { key: 'ArrowDown' });
+    expect(document.querySelector('[data-jp-path="$"]')?.getAttribute('aria-selected')).toBe('true');
+  });
 });

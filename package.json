@@ -4,11 +4,14 @@
   "type": "module",
   "packageManager": "pnpm@12.28.0",
   "scripts": {
-    "build": "pnpm --filter json-pulse build",
+    "dev": "pnpm --filter @json-pulse/web dev",
+    "build": "pnpm --filter json-pulse build && pnpm --filter @json-pulse/web build",
+    "build:pkg": "pnpm --filter json-pulse build",
+    "build:web": "pnpm --filter @json-pulse/web build",
     "test": "pnpm --filter json-pulse test",
     "test:watch": "pnpm --filter json-pulse test:watch",
     "bench": "pnpm --filter json-pulse bench",
-    "typecheck": "pnpm -r typecheck",
+    "typecheck": "pnpm --filter json-pulse build && pnpm -r typecheck",
     "size": "pnpm --filter json-pulse size"
   },
   "devDependencies": {

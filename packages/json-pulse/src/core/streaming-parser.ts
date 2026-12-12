@@ -99,6 +99,92 @@ function isNumberChar(code: number): boolean {
   );
 }
 
+/**
+ * RFC 8259 compliant charCode JSON number validator.
+ * Equivalent to `/^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/` without regex overhead.
+ */
+export function isValidJsonNumber(raw: string): boolean {
+  const len = raw.length;
+  if (len === 0) {
+    return false;
+  }
+  let i = 0;
+
+  if (raw.charCodeAt(i) === 45) {
+    // '-'
+    i++;
+    if (i >= len) {
+      return false;
+    }
+  }
+
+  const first = raw.charCodeAt(i);
+  if (first === 48) {
+    // '0' (no leading zeros allowed)
+    i++;
+  } else if (first >= 49 && first <= 57) {
+    // '1'..'9'
+    i++;
+    while (i < len) {
+      const c = raw.charCodeAt(i);
+      if (c < 48 || c > 57) {
+        break;
+      }
+      i++;
+    }
+  } else {
+    return false;
+  }
+
+  if (i === len) {
+    return true;
+  }
+
+  if (raw.charCodeAt(i) === 46) {
+    // '.' followed by 1+ digits
+    i++;
+    const fracStart = i;
+    while (i < len) {
+      const c = raw.charCodeAt(i);
+      if (c < 48 || c > 57) {
+        break;
+      }
+      i++;
+    }
+    if (i === fracStart) {
+      return false;
+    }
+    if (i === len) {
+      return true;
+    }
+  }
+
+  const expChar = raw.charCodeAt(i);
+  if (expChar === 101 || expChar === 69) {
+    // 'e' | 'E'
+    i++;
+    if (i < len) {
+      const sign = raw.charCodeAt(i);
+      if (sign === 43 || sign === 45) {
+        i++;
+      }
+    }
+    const expStart = i;
+    while (i < len) {
+      const c = raw.charCodeAt(i);
+      if (c < 48 || c > 57) {
+        break;
+      }
+      i++;
+    }
+    if (i === expStart) {
+      return false;
+    }
+  }
+
+  return i === len;
+}
+
 function parseNumberToken(
   raw: string,
   path: string,
@@ -270,8 +356,7 @@ export class StreamingJsonParser {
       if (this.activeToken.kind === 'number') {
         const token = this.activeToken;
         this.activeToken = null;
-        const isValidFinal =
-          /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(token.raw);
+        const isValidFinal = isValidJsonNumber(token.raw);
         const node = parseNumberToken(
           token.raw,
           token.path,
@@ -540,12 +625,32 @@ export class StreamingJsonParser {
             if (code === 34) {
               // '"' start object key
               this.pos++;
+              const start = this.pos;
+              while (this.pos < len) {
+                const c = buf.charCodeAt(this.pos);
+                if (c === 34 || c === 92) {
+                  break;
+                }
+                this.pos++;
+              }
+              if (this.pos < len && buf.charCodeAt(this.pos) === 34) {
+                top.currentKey = buf.slice(start, this.pos);
+                top.pendingKey = null;
+                top.expect = 'colon';
+                this.pos++;
+                continue;
+              }
+              const decoded = this.pos > start ? buf.slice(start, this.pos) : '';
+              const isBackslash = this.pos < len;
+              if (isBackslash) {
+                this.pos++;
+              }
               this.activeToken = {
                 kind: 'string',
                 target: 'key',
                 path: formatPendingKeyPath(top.path),
-                decoded: '',
-                escapeState: 'none',
+                decoded,
+                escapeState: isBackslash ? 'backslash' : 'none',
                 unicodeBuf: '',
                 repaired: false,
               };
@@ -686,12 +791,37 @@ export class StreamingJsonParser {
       if (code === 34) {
         // '"'
         this.pos++;
+        const start = this.pos;
+        while (this.pos < len) {
+          const c = buf.charCodeAt(this.pos);
+          if (c === 34 || c === 92) {
+            break;
+          }
+          this.pos++;
+        }
+        if (this.pos < len && buf.charCodeAt(this.pos) === 34) {
+          const value = buf.slice(start, this.pos);
+          this.pos++;
+          this.attachCompletedValue({
+            kind: 'string',
+            path: valuePath,
+            value,
+            status: 'complete',
+            size: 1,
+          });
+          continue;
+        }
+        const decoded = this.pos > start ? buf.slice(start, this.pos) : '';
+        const isBackslash = this.pos < len;
+        if (isBackslash) {
+          this.pos++;
+        }
         this.activeToken = {
           kind: 'string',
           target: 'value',
           path: valuePath,
-          decoded: '',
-          escapeState: 'none',
+          decoded,
+          escapeState: isBackslash ? 'backslash' : 'none',
           unicodeBuf: '',
           repaired: false,
         };
@@ -700,18 +830,40 @@ export class StreamingJsonParser {
 
       if (code === 45 || (code >= 48 && code <= 57)) {
         // '-' or '0'..'9'
+        const start = this.pos;
         this.pos++;
-        this.activeToken = {
-          kind: 'number',
-          path: valuePath,
-          raw: buf[this.pos - 1]!,
-          repaired: false,
-        };
+        while (this.pos < len && isNumberChar(buf.charCodeAt(this.pos))) {
+          this.pos++;
+        }
+        const raw = buf.slice(start, this.pos);
+        if (this.pos >= len) {
+          this.activeToken = {
+            kind: 'number',
+            path: valuePath,
+            raw,
+            repaired: false,
+          };
+          return;
+        }
+        const node = parseNumberToken(
+          raw,
+          valuePath,
+          isValidJsonNumber(raw) ? 'complete' : 'repaired',
+        );
+        if (node.status === 'repaired') {
+          this.hadRepair = true;
+        }
+        this.attachCompletedValue(node);
         continue;
       }
 
       if (code === 116) {
         // 't' -> true
+        if (buf.startsWith('true', this.pos)) {
+          this.pos += 4;
+          this.attachCompletedValue(makeLiteralNode('true', 'true', valuePath, 'complete'));
+          continue;
+        }
         this.pos++;
         this.activeToken = {
           kind: 'literal',
@@ -725,6 +877,11 @@ export class StreamingJsonParser {
 
       if (code === 102) {
         // 'f' -> false
+        if (buf.startsWith('false', this.pos)) {
+          this.pos += 5;
+          this.attachCompletedValue(makeLiteralNode('false', 'false', valuePath, 'complete'));
+          continue;
+        }
         this.pos++;
         this.activeToken = {
           kind: 'literal',
@@ -738,6 +895,11 @@ export class StreamingJsonParser {
 
       if (code === 110) {
         // 'n' -> null
+        if (buf.startsWith('null', this.pos)) {
+          this.pos += 4;
+          this.attachCompletedValue(makeLiteralNode('null', 'null', valuePath, 'complete'));
+          continue;
+        }
         this.pos++;
         this.activeToken = {
           kind: 'literal',
@@ -958,7 +1120,7 @@ export class StreamingJsonParser {
 
     // Delimiter encountered -> number is complete (do NOT consume the delimiter!)
     this.activeToken = null;
-    const isValidComplete = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(tok.raw);
+    const isValidComplete = isValidJsonNumber(tok.raw);
     const node = parseNumberToken(
       tok.raw,
       tok.path,
