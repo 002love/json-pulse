@@ -1,8 +1,23 @@
 # json-pulse
 
-DevTools-grade streaming JSON inspector for React 19 — zero runtime dependencies, incremental partial-JSON parser, DevTools diff flashes, and 100k+ node virtualization.
+**DevTools-grade streaming JSON inspector for React 19.**  
+Streams incomplete JSON live, flashes changes like Chrome DevTools, and virtualizes 100,000+ nodes with **zero runtime dependencies** (`~10.7 KB` gzip).
 
-> **Early Preview (`0.0.1`):** The zero-dependency core engine (`json-pulse/core`) is ready and tested (5.9 KB gzip, byte-by-byte fuzz tested, 100k+ node benchmarked). The React 19 virtualized `<JsonInspector />` component and interactive playground are shipping in `0.1.0`.
+A modern, drop-in **React 19 alternative to `react-json-view`** built for AI tool-calls, MCP inspectors, SSE streams, eval dashboards, and large API payloads.
+
+---
+
+## Why `json-pulse`?
+
+- **Incremental Streaming JSON Parser:** pass raw partial/unclosed JSON (`partial={streamingString}`) — keys, strings, escapes, numbers, and containers assemble live without crashing or re-parsing completed sibling subtrees. Strips streamed LLM ```` ```json ```` code fences automatically.
+- **DevTools Diff Flashes (`highlightChanges`):** newly added keys flash green, mutated completed values flash amber (just like Chrome DevTools Elements), while streaming token appends never spam noisy false flashes.
+- **Zero-Dep Virtualization (100k+ nodes @ 60fps):** renders only ~30–50 visible DOM rows regardless of payload size. Tested on 108,000+ nodes in CI.
+- **DevTools Keyboard UX:** `↑/↓` navigate, `←/→` collapse/expand & jump to parent, `/` or `⌘F` full-tree search (auto-expands collapsed branches to reveal matches + `Filter` mode), `c` copy value, `p` copy JSONPath (`$.steps[1].query`), `Esc` clear.
+- **Smart Value Decorators & Previews:** compact inline previews (`{ id: "usr_1", ... +4 }`), clickable URLs, CSS color swatches (`#hex`, `rgb()`, `oklch()`), ISO date tooltips, and click-to-inspect popover for long/multiline strings.
+- **React 19 Native & SSR-Safe:** zero runtime dependencies, `"use client"` scoped only to React entry (headless `json-pulse/core` works in RSC/Node), styled via CSS custom properties for instant Tailwind / shadcn light & dark mode compatibility.
+- **Byte-by-Byte Fuzz Tested in CI:** every character prefix `0..length` of real LLM/MCP payloads is verified in CI to never throw and converge 100% to `JSON.parse`.
+
+---
 
 ## Install
 
@@ -12,7 +27,48 @@ npm install json-pulse
 pnpm add json-pulse
 ```
 
-## Quick Start (`json-pulse/core`)
+---
+
+## Quick Start
+
+```tsx
+import { JsonInspector } from 'json-pulse';
+import 'json-pulse/styles.css';
+
+export function PayloadViewer({ payload }: { payload: unknown }) {
+  return (
+    <JsonInspector
+      value={payload}
+      expandDepth={2}
+      highlightChanges
+      virtualized
+      searchable
+      onCopyPath={(path) => console.log('Copied path:', path)}
+    />
+  );
+}
+```
+
+### Streaming Partial JSON (LLM Tool Calls / SSE)
+
+```tsx
+import { JsonInspector } from 'json-pulse';
+import 'json-pulse/styles.css';
+
+export function ToolCallStream({ rawStreamChunk }: { rawStreamChunk: string }) {
+  return (
+    <JsonInspector
+      partial={rawStreamChunk} // e.g. '{"tool": "search_docs", "query": "React 19'
+      expandDepth={3}
+      highlightChanges
+      followStream
+      height={420}
+    />
+  );
+}
+```
+
+### Headless Core (`json-pulse/core`, ~5.9 KB gzip, 0 React deps)
 
 ```ts
 import {
@@ -25,28 +81,77 @@ import {
 } from 'json-pulse/core';
 
 const parser = new StreamingJsonParser();
-
 const snap1 = parser.update('{"tool": "search_docs", "query": "React 19');
 const snap2 = parser.update('{"tool": "search_docs", "query": "React 19 streaming", "limit": 5}');
 
-console.log(toValue(snap2.root));
-// { tool: 'search_docs', query: 'React 19 streaming', limit: 5 }
+toValue(snap2.root);
+// => { tool: 'search_docs', query: 'React 19 streaming', limit: 5 }
 
-const diff = computeDiff(snap1.root, snap2.root, 1);
-// Map { '$.limit' => { kind: 'added', generation: 1 } }
+computeDiff(snap1.root, snap2.root, 1);
+// => Map { '$.limit' => { kind: 'added', generation: 1 } }
 
 const expanded = createInitialExpandedPaths(snap2.root, 2);
 const { rows } = flattenTree(snap2.root, expanded);
 const matches = searchTree(snap2.root, 'streaming');
 ```
 
-## Core Features
+---
 
-- **Incremental Streaming JSON Parser (`StreamingJsonParser`):** parses incomplete/partial JSON chunk by chunk without re-parsing completed sibling subtrees. Handles partial keys, truncated escapes/unicode, incomplete numbers/literals, trailing commas, and LLM ```` ```json ```` code fences.
-- **Byte-by-Byte Fuzz Verified:** tested across every single character offset `0..length` on real LLM/MCP payloads and adversarial malformed inputs.
-- **O(1) Structural Diff (`computeDiff`):** skips unchanged subtrees via referential equality and distinguishes newly added keys, mutated completed values, and streaming token appends.
-- **Flat-Tree Projection & Full-Tree Search:** projects 100,000+ nodes into flat virtualizable rows with bounded inline previews and searches collapsed branches with ancestor expansion paths.
-- **Zero Runtime Dependencies:** pure TypeScript ESM (`~5.9 KB` gzip for `json-pulse/core`).
+## Keyboard Shortcuts
+
+| Shortcut | Action |
+| :--- | :--- |
+| `↑` / `↓` | Move selection up / down |
+| `→` | Expand node, or move to first child |
+| `←` | Collapse node, or jump to parent |
+| `Home` / `End` | Jump to first / last visible row |
+| `/` or `⌘F` / `Ctrl+F` | Open search bar |
+| `Enter` / `Shift+Enter` | Next / previous search match (auto-expands collapsed ancestors) |
+| `c` | Copy selected node value |
+| `p` | Copy selected node JSONPath (`$.items[3].price`) |
+| `Esc` | Close string popover or search bar |
+
+---
+
+## Props
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `value` | `unknown` | — | JavaScript object, array, or primitive to inspect |
+| `partial` | `string` | — | Complete or incomplete streaming JSON string |
+| `expandDepth` | `number` | `2` | Initial auto-expansion depth (`0` = root collapsed, `Infinity` = all) |
+| `highlightChanges` | `boolean` | `true` | Enable Chrome DevTools-style diff flashes |
+| `flashDurationMs` | `number` | `900` | Diff flash duration in milliseconds |
+| `virtualized` | `boolean` | `true` | Enable built-in fixed-height virtualization |
+| `rowHeight` | `number` | `24` | Fixed row height in pixels |
+| `overscan` | `number` | `10` | Extra rows rendered above/below viewport |
+| `height` | `number \| string` | `420` | Viewport height when virtualized |
+| `searchable` | `boolean` | `true` | Enable `/` search bar and match filtering |
+| `showToolbar` | `boolean` | `true` | Show compact header bar (status, node count, controls) |
+| `theme` | `'auto' \| 'light' \| 'dark'` | `'auto'` | Auto-inherits CSS vars / `.dark`, or forces light/dark |
+| `followStream` | `boolean` | `false` | Auto-scroll viewport to follow active streaming node |
+| `renderValue` | `(node, row) => ReactNode` | — | Custom value renderer escape hatch |
+| `onCopyValue` | `(value, path) => void` | — | Called when a node value is copied |
+| `onCopyPath` | `(path) => void` | — | Called when a node JSONPath is copied |
+| `onSelect` | `(path, node) => void` | — | Called when row selection changes |
+| `onStatsChange` | `(stats) => void` | — | Receives `{ totalNodes, visibleRows, renderedRows, status }` |
+
+---
+
+## Theming (Tailwind & shadcn/ui)
+
+`json-pulse/styles.css` automatically inherits standard shadcn/ui variables (`--background`, `--foreground`, `--muted`, `--muted-foreground`, `--accent`, `--border`) and `.dark` class switching. Override any `--jp-*` token to customize syntax colors, row height, or flash colors.
+
+---
+
+## Bundle Size & Benchmarks
+
+- `json-pulse` (full React 19 UI + core): **10.75 KB gzip** (0 runtime dependencies)
+- `json-pulse/core` (headless parser, diff, flatten, search): **5.90 KB gzip**
+- `json-pulse/styles.css`: **2.70 KB gzip**
+- **108,004 nodes (1.46 MB JSON):** full-tree search in `~30 ms`, incremental 250-chunk streaming + diff in `~11 ms`.
+
+---
 
 ## Links
 
@@ -54,4 +159,4 @@ const matches = searchTree(snap2.root, 'streaming');
 
 ## License
 
-MIT
+MIT — built by [dentry.rocks](https://dentry.rocks).
