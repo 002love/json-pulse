@@ -11,26 +11,3 @@ export const INSTALL_COMMANDS: Record<PackageManager, string> = {
   pnpm: 'pnpm add json-pulse',
   shadcn: `npx shadcn@latest add ${REGISTRY_URL}`,
 };
-
-export const HERO_METRICS = [
-  { value: '10.7 KB', label: 'Gzipped UI + Core' },
-  { value: '0', label: 'Runtime dependencies' },
-  { value: '108,004', label: 'Nodes @ 60fps virtualized' },
-  { value: '100%', label: 'Byte-by-byte fuzz verified' },
-] as const;
-
-export const HERO_BADGES = [
-  '10.7 KB gzip',
-  '0 runtime deps',
-  'React 19',
-  'Byte-by-byte fuzz verified',
-] as const;
-
-export const KEYBOARD_HINTS = [
-  { keys: '↑↓', label: 'Navigate' },
-  { keys: '←→', label: 'Fold' },
-  { keys: '/', label: 'Search' },
-  { keys: 'c', label: 'Copy value' },
-  { keys: 'p', label: 'Copy JSONPath' },
-  { keys: 'Esc', label: 'Clear' },
-] as const;

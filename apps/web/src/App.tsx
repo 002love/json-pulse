@@ -1,19 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ComparisonTable } from './components/ComparisonTable';
-import { EngineeringGrid } from './components/EngineeringGrid';
-import { GridSection } from './components/GridSection';
-import {
-  BoltIcon,
-  CheckIcon,
-  GitHubIcon,
-  MoonIcon,
-  PulseLogo,
-  SunIcon,
-} from './components/Icons';
+import { MoonIcon, SunIcon } from './components/Icons';
 import { InstallBar } from './components/InstallBar';
-import { Playground, type ScenarioId } from './components/Playground';
+import { Playground } from './components/Playground';
 import { RecipesSection } from './components/RecipesSection';
-import { DENTRY_URL, GITHUB_URL, HERO_METRICS, NPM_URL } from './lib/constants';
+import { DENTRY_URL, GITHUB_URL, NPM_URL } from './lib/constants';
 
 function getInitialDarkMode(): boolean {
   if (typeof document !== 'undefined') {
@@ -24,7 +15,6 @@ function getInitialDarkMode(): boolean {
 
 export function App() {
   const [isDark, setIsDark] = useState<boolean>(getInitialDarkMode);
-  const [scenario, setScenario] = useState<ScenarioId>('stream');
   const [toast, setToast] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
@@ -45,7 +35,7 @@ export function App() {
     toastTimerRef.current = window.setTimeout(() => {
       setToast(null);
       toastTimerRef.current = null;
-    }, 2400);
+    }, 1600);
   }, []);
 
   useEffect(() => {
@@ -56,237 +46,147 @@ export function App() {
     };
   }, []);
 
-  const handleJumpToStress = useCallback(() => {
-    setScenario('stress');
-    document.getElementById('playground')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }, []);
-
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--ds-bg-page)] text-[var(--ds-fg)]">
-      {/* Vercel-style Glassmorphic Sticky Navbar */}
-      <header className="sticky top-0 z-40 border-b border-[var(--ds-grid-line)] bg-[var(--ds-bg-page)]/80 backdrop-blur-xl">
-        <div className="max-w-[1120px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-6">
-            <a
-              href="#"
-              className="inline-flex items-center gap-2.5 text-[var(--ds-fg)] no-underline group"
-            >
-              <PulseLogo className="w-5 h-5" />
-              <span className="font-mono text-[14px] font-semibold tracking-[-0.03em]">
-                json-pulse
-              </span>
-              <span className="px-1.5 py-0.5 rounded-full border border-[var(--ds-grid-line)] bg-[var(--ds-bg-surface)] font-mono text-[10px] text-[var(--ds-fg-muted)]">
-                0.1.0
-              </span>
-            </a>
+    <div className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--fg)]">
+      {/* Minimal Nav (960px, h-14 = 56px) */}
+      <header className="max-w-[960px] w-full mx-auto px-5 h-14 flex items-center justify-between">
+        <a
+          href="#"
+          className="text-[15px] font-medium tracking-[-0.01em] text-[var(--fg)] no-underline"
+        >
+          json-pulse
+        </a>
 
-            <nav className="hidden md:flex items-center gap-1 text-[13px]">
-              {[
-                { href: '#playground', label: 'Playground' },
-                { href: '#architecture', label: 'Architecture' },
-                { href: '#recipes', label: 'Recipes' },
-                { href: '#compare', label: 'Compare' },
-              ].map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  className="px-3 py-1.5 rounded-full text-[var(--ds-fg-muted)] hover:text-[var(--ds-fg)] hover:bg-[var(--ds-bg-surface)] transition-colors"
-                >
-                  {item.label}
-                </a>
-              ))}
-            </nav>
-          </div>
-
-          <div className="flex items-center gap-2 text-[12.5px]">
-            <a
-              href="/llms.txt"
-              className="hidden sm:inline-flex items-center h-8 px-2.5 rounded-full font-mono text-[11.5px] text-[var(--ds-fg-muted)] hover:text-[var(--ds-fg)] hover:bg-[var(--ds-bg-surface)] transition-colors"
-            >
-              llms.txt
-            </a>
-            <a
-              href={NPM_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center h-8 px-2.5 rounded-full font-mono text-[11.5px] text-[var(--ds-fg-muted)] hover:text-[var(--ds-fg)] hover:bg-[var(--ds-bg-surface)] transition-colors"
-            >
-              npm
-            </a>
-            <a
-              href={GITHUB_URL}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="json-pulse on GitHub"
-              className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-[var(--ds-grid-line)] bg-[var(--ds-bg-page)] text-[var(--ds-fg-muted)] hover:text-[var(--ds-fg)] hover:border-[var(--ds-border-strong)] transition-colors"
-            >
-              <GitHubIcon className="w-4 h-4" />
-            </a>
-            <button
-              type="button"
-              onClick={() => setIsDark((d) => !d)}
-              aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-              title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-              className="inline-flex items-center justify-center w-8 h-8 rounded-full border border-[var(--ds-grid-line)] bg-[var(--ds-bg-page)] text-[var(--ds-fg-muted)] hover:text-[var(--ds-fg)] hover:border-[var(--ds-border-strong)] transition-colors cursor-pointer"
-            >
-              {isDark ? <SunIcon className="w-3.5 h-3.5" /> : <MoonIcon className="w-3.5 h-3.5" />}
-            </button>
-          </div>
-        </div>
+        <nav className="flex items-center gap-4">
+          <a
+            href={GITHUB_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="text-[13px] text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors duration-150"
+          >
+            GitHub
+          </a>
+          <a
+            href={NPM_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="text-[13px] text-[var(--fg-muted)] hover:text-[var(--fg)] transition-colors duration-150"
+          >
+            npm
+          </a>
+          <button
+            type="button"
+            onClick={() => setIsDark((d) => !d)}
+            aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+            title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+            className="inline-flex items-center justify-center w-8 h-8 rounded-[6px] text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-subtle)] transition-colors duration-150 cursor-pointer"
+          >
+            {isDark ? <SunIcon className="w-4 h-4" /> : <MoonIcon className="w-4 h-4" />}
+          </button>
+        </nav>
       </header>
 
-      {/* Main Architectural Grid Container */}
-      <main className="flex-1 max-w-[1120px] w-full mx-auto px-3 sm:px-6">
-        {/* HERO + LIVE WORKBENCH SECTION */}
-        <GridSection noTopBorder className="relative overflow-hidden">
-          {/* Subtle Dot Matrix Backdrop in Hero Header */}
-          <div className="relative vercel-dot-grid">
-            <div
-              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-[var(--ds-bg-page)]/40 to-[var(--ds-bg-page)]"
-              aria-hidden="true"
-            />
+      <main className="flex-1">
+        {/* Hero (680px editorial column, pt-72px / pb-40px) */}
+        <section className="max-w-[680px] mx-auto px-5 pt-14 md:pt-[72px] pb-10 space-y-5">
+          <h1
+            className="font-semibold tracking-[-0.025em] leading-[1.12] text-[var(--fg)]"
+            style={{ fontSize: 'var(--t-xl)' }}
+          >
+            JSON inspector for data that&apos;s still arriving.
+          </h1>
 
-            <div className="relative px-5 sm:px-10 pt-10 sm:pt-14 pb-8 sm:pb-10 text-center flex flex-col items-center">
-              {/* Top Release Pill */}
-              <a
-                href="#compare"
-                className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--ds-grid-line)] bg-[var(--ds-bg-elevated)]/90 backdrop-blur-xs text-[12px] text-[var(--ds-fg-secondary)] hover:border-[var(--ds-border-strong)] transition-colors mb-5"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-[#0070f3] dark:bg-[#3291ff]" />
-                <span>React 19 alternative to</span>
-                <code className="font-mono text-[11.5px] text-[var(--ds-fg)]">react-json-view</code>
-                <span className="text-[var(--ds-fg-muted)]">→</span>
-              </a>
+          <p className="text-[15px] leading-[1.6] text-[var(--fg-muted)] max-w-[560px]">
+            Renders partial streams, 100k+ nodes and live diffs in one React component. Zero
+            dependencies, React ≥18.
+          </p>
 
-              {/* Sculptural Vercel Display Headline */}
-              <h1 className="vercel-hero-title text-[36px] sm:text-[52px] lg:text-[60px] font-semibold tracking-[-0.045em] leading-[1.04] max-w-[820px]">
-                Stream JSON at the speed of tokens.
-              </h1>
-
-              {/* Crisp Technical Subtitle */}
-              <p className="mt-4 text-[15px] sm:text-[17px] text-[var(--ds-fg-secondary)] max-w-[650px] leading-[1.55]">
-                DevTools-grade streaming JSON inspector for React 19. Renders unclosed LLM
-                tool-calls live, flashes mutations like Chrome DevTools, and virtualizes 100,000+
-                nodes with zero dependencies.
-              </p>
-
-              {/* Primary Action + Vercel Command Pill */}
-              <div className="mt-7 flex flex-col md:flex-row items-center justify-center gap-3 w-full">
-                <button
-                  type="button"
-                  onClick={handleJumpToStress}
-                  className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-full bg-[var(--ds-fg)] text-[var(--ds-bg-page)] text-[13.5px] font-medium hover:opacity-90 transition-opacity cursor-pointer shrink-0"
-                >
-                  <BoltIcon className="w-3.5 h-3.5" />
-                  Run 108k Stress Test
-                </button>
-
-                <InstallBar onCopied={showToast} />
-              </div>
-            </div>
+          <div className="pt-1">
+            <InstallBar onCopied={showToast} />
           </div>
+        </section>
 
-          {/* Live Interactive Console */}
-          <div className="px-3 sm:px-6 pb-7 sm:pb-9">
-            <Playground
-              scenario={scenario}
-              onScenarioChange={setScenario}
-              onToast={showToast}
-            />
-          </div>
+        {/* Interactive Playground (960px stage directly beneath Hero) */}
+        <div className="max-w-[960px] mx-auto px-5">
+          <Playground onToast={showToast} />
+        </div>
 
-          {/* 4-Column Architectural Metrics Band */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 border-t border-[var(--ds-grid-line)] divide-x divide-y lg:divide-y-0 divide-[var(--ds-grid-line)] bg-[var(--ds-bg-surface)]/45">
-            {HERO_METRICS.map((metric) => (
-              <div key={metric.label} className="px-5 sm:px-7 py-5">
-                <div className="font-mono text-[22px] sm:text-[26px] font-semibold tracking-[-0.03em] tabular-nums text-[var(--ds-fg)]">
-                  {metric.value}
-                </div>
-                <div className="text-[12px] text-[var(--ds-fg-muted)] mt-0.5">{metric.label}</div>
-              </div>
-            ))}
-          </div>
-        </GridSection>
-
-        {/* ENGINE ARCHITECTURE BENTO (4 Interactive Engineering Modules) */}
-        <GridSection>
-          <EngineeringGrid onJumpToStress={handleJumpToStress} />
-        </GridSection>
-
-        {/* COPY-PASTE RECIPES + PROPS REFERENCE */}
-        <GridSection>
+        {/* Recipes + Migration (680px column, 96-128px vertical breathing room) */}
+        <div className="max-w-[680px] mx-auto px-5 mt-24 md:mt-32">
           <RecipesSection onToast={showToast} />
-        </GridSection>
+        </div>
 
-        {/* COMPARISON MATRIX */}
-        <GridSection showBottomCrosshairs className="border-b">
+        {/* Comparison (680px column, 96-128px vertical breathing room) */}
+        <div className="max-w-[680px] mx-auto px-5 mt-24 md:mt-32">
           <ComparisonTable />
-        </GridSection>
+        </div>
       </main>
 
-      {/* Clean Vercel-style Minimal Footer */}
-      <footer className="max-w-[1120px] w-full mx-auto px-3 sm:px-6">
-        <div className="px-5 sm:px-8 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[12.5px] text-[var(--ds-fg-muted)]">
-          <div className="flex items-center gap-2.5">
-            <PulseLogo className="w-4 h-4 text-[var(--ds-fg)]" />
-            <span>
-              Built by{' '}
-              <a
-                href={DENTRY_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="font-medium text-[var(--ds-fg)] hover:underline underline-offset-4"
-              >
-                dentry.rocks
-              </a>
-            </span>
-            <span className="text-[var(--ds-border-strong)]">·</span>
-            <span>MIT License</span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 font-mono text-[11.5px]">
+      {/* Quiet Single-Line Footer (680px, pt-96px / pb-48px) */}
+      <footer className="max-w-[680px] w-full mx-auto px-5 pt-24 pb-12">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[13px] text-[var(--fg-muted)]">
+          <span>
+            Built by{' '}
             <a
-              href={GITHUB_URL}
+              href={DENTRY_URL}
               target="_blank"
               rel="noreferrer"
-              className="hover:text-[var(--ds-fg)] transition-colors"
+              className="text-[var(--fg)] hover:underline underline-offset-4"
             >
-              GitHub
+              dentry.rocks
             </a>
-            <a
-              href={NPM_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-[var(--ds-fg)] transition-colors"
-            >
-              npm
-            </a>
-            <a
-              href="/r/json-pulse.json"
-              className="hover:text-[var(--ds-fg)] transition-colors"
-            >
-              shadcn registry
-            </a>
-            <a href="/llms.txt" className="hover:text-[var(--ds-fg)] transition-colors">
-              llms.txt
-            </a>
-            <a href="/llms-full.txt" className="hover:text-[var(--ds-fg)] transition-colors">
-              llms-full.txt
-            </a>
-          </div>
+          </span>
+          <span aria-hidden="true">·</span>
+          <a
+            href={GITHUB_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="hover:text-[var(--fg)] transition-colors duration-150"
+          >
+            GitHub
+          </a>
+          <span aria-hidden="true">·</span>
+          <a
+            href={NPM_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="hover:text-[var(--fg)] transition-colors duration-150"
+          >
+            npm
+          </a>
+          <span aria-hidden="true">·</span>
+          <a
+            href="/r/json-pulse.json"
+            className="font-mono hover:text-[var(--fg)] transition-colors duration-150"
+          >
+            /r/json-pulse.json
+          </a>
+          <span aria-hidden="true">·</span>
+          <a
+            href="/llms.txt"
+            className="font-mono hover:text-[var(--fg)] transition-colors duration-150"
+          >
+            /llms.txt
+          </a>
+          <span aria-hidden="true">·</span>
+          <a
+            href="/llms-full.txt"
+            className="font-mono hover:text-[var(--fg)] transition-colors duration-150"
+          >
+            /llms-full.txt
+          </a>
         </div>
       </footer>
 
-      {/* Live Mini-Toast for Copy Path / Copy Value / Install Command */}
+      {/* Centered Monochrome Copy Toast (1.6s) */}
       {toast && (
         <div
           role="status"
           aria-live="polite"
           data-testid="copy-toast"
-          className="fixed bottom-5 right-5 z-50 flex items-center gap-2 max-w-[min(92vw,440px)] px-3.5 py-2.5 rounded-full border border-[var(--ds-border-strong)] bg-[var(--ds-fg)] text-[var(--ds-bg-page)] shadow-2xl font-mono text-[11.5px]"
+          className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-[min(92vw,440px)] px-3.5 py-2 rounded-[8px] border border-[var(--border-strong)] bg-[var(--fg)] text-[var(--bg)] font-mono text-[13px] truncate"
         >
-          <CheckIcon className="w-3.5 h-3.5 shrink-0 text-emerald-400 dark:text-emerald-600" />
-          <span className="truncate">{toast}</span>
+          {toast}
         </div>
       )}
     </div>

@@ -21,14 +21,14 @@ export function InstallBar({ onCopied }: InstallBarProps) {
       // ignore clipboard errors in restricted contexts
     }
     setCopied(true);
-    onCopied(`Copied: ${command}`);
-    window.setTimeout(() => setCopied(false), 1600);
+    onCopied(`Copied · ${command}`);
+    window.setTimeout(() => setCopied(false), 1200);
   };
 
   return (
-    <div className="inline-flex flex-col sm:flex-row sm:items-center gap-1.5 rounded-full border border-[var(--ds-grid-line)] bg-[var(--ds-bg-elevated)] p-1 shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.04)] max-w-full">
+    <div className="flex items-center h-11 max-w-[520px] rounded-[8px] border border-[var(--border)] bg-[var(--bg-subtle)] pl-3.5 pr-1.5 gap-3">
       <div
-        className="inline-flex items-center rounded-full bg-[var(--ds-bg-surface)] border border-[var(--ds-grid-line)] p-0.5 shrink-0"
+        className="flex items-center gap-3 h-full shrink-0"
         role="tablist"
         aria-label="Package manager"
       >
@@ -41,35 +41,41 @@ export function InstallBar({ onCopied }: InstallBarProps) {
               role="tab"
               aria-selected={active}
               onClick={() => setPm(item)}
-              className={`px-2.5 h-7 text-[11.5px] font-medium rounded-full transition-all cursor-pointer ${
+              className={`relative h-full inline-flex items-center text-[13px] font-medium transition-colors duration-150 cursor-pointer ${
                 active
-                  ? 'bg-[var(--ds-fg)] text-[var(--ds-bg-page)]'
-                  : 'text-[var(--ds-fg-muted)] hover:text-[var(--ds-fg)]'
+                  ? 'text-[var(--fg)]'
+                  : 'text-[var(--fg-muted)] hover:text-[var(--fg)]'
               }`}
             >
               {item}
+              {active && (
+                <span
+                  className="absolute inset-x-0 bottom-[-1px] h-[1px] bg-[var(--fg)]"
+                  aria-hidden="true"
+                />
+              )}
             </button>
           );
         })}
       </div>
 
+      <span className="w-px h-4 bg-[var(--border)] shrink-0" aria-hidden="true" />
+
+      <code
+        title={command}
+        className="flex-1 min-w-0 font-mono text-[13px] text-[var(--fg)] truncate select-all"
+      >
+        {command}
+      </code>
+
       <button
         type="button"
         onClick={handleCopy}
-        title="Click to copy install command"
-        className="group flex items-center justify-between gap-3 h-8 px-3 rounded-full text-left hover:bg-[var(--ds-bg-surface)] transition-colors cursor-pointer min-w-0 sm:w-[320px] md:w-[360px]"
+        aria-label={`Copy ${command}`}
+        title="Copy command"
+        className="inline-flex items-center justify-center w-8 h-8 rounded-[6px] text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg)] transition-colors duration-150 cursor-pointer shrink-0"
       >
-        <code className="font-mono text-[12px] text-[var(--ds-fg)] truncate">
-          <span className="text-[var(--ds-fg-muted)] select-none mr-1.5">▲</span>
-          {command}
-        </code>
-        <span className="inline-flex items-center gap-1 text-[11px] text-[var(--ds-fg-muted)] group-hover:text-[var(--ds-fg)] shrink-0">
-          {copied ? (
-            <CheckIcon className="w-3.5 h-3.5 text-emerald-500" />
-          ) : (
-            <CopyIcon className="w-3.5 h-3.5" />
-          )}
-        </span>
+        {copied ? <CheckIcon className="w-4 h-4 text-[var(--fg)]" /> : <CopyIcon className="w-4 h-4" />}
       </button>
     </div>
   );
