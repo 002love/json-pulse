@@ -1,0 +1,19 @@
+{
+  "name": "json-pulse-workspace",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.28.0",
+  "scripts": {
+    "build": "pnpm --filter json-pulse build",
+    "test": "pnpm --filter json-pulse test",
+    "test:watch": "pnpm --filter json-pulse test:watch",
+    "bench": "pnpm --filter json-pulse bench",
+    "typecheck": "pnpm -r typecheck",
+    "size": "pnpm --filter json-pulse size"
+  },
+  "devDependencies": {
+    "tsdown": "^0.23.10",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

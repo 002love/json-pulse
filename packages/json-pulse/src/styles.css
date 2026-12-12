@@ -1,0 +1,51 @@
+/* json-pulse default design tokens (light & dark / shadcn compatible) */
+:root,
+[data-jp-theme='light'] {
+  --jp-bg: var(--background, #ffffff);
+  --jp-bg-hover: var(--muted, #f4f4f5);
+  --jp-bg-selected: var(--accent, #e4e4e7);
+  --jp-fg: var(--foreground, #18181b);
+  --jp-fg-muted: var(--muted-foreground, #71717a);
+  --jp-border: var(--border, #e4e4e7);
+
+  --jp-key: #7c3aed;
+  --jp-string: #15803d;
+  --jp-number: #1d4ed8;
+  --jp-boolean: #b45309;
+  --jp-null: #71717a;
+  --jp-punctuation: #a1a1aa;
+
+  --jp-flash-updated: rgba(245, 158, 11, 0.28);
+  --jp-flash-added: rgba(34, 197, 94, 0.22);
+  --jp-streaming-accent: #2563eb;
+  --jp-match-bg: rgba(250, 204, 21, 0.42);
+  --jp-match-active-bg: rgba(245, 158, 11, 0.72);
+
+  --jp-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+  --jp-font-size: 13px;
+  --jp-row-height: 24px;
+  --jp-indent: 16px;
+}
+
+.dark,
+[data-jp-theme='dark'] {
+  --jp-bg: var(--background, #09090b);
+  --jp-bg-hover: var(--muted, #18181b);
+  --jp-bg-selected: var(--accent, #27272a);
+  --jp-fg: var(--foreground, #f4f4f5);
+  --jp-fg-muted: var(--muted-foreground, #a1a1aa);
+  --jp-border: var(--border, #27272a);
+
+  --jp-key: #c4b5fd;
+  --jp-string: #86efac;
+  --jp-number: #93c5fd;
+  --jp-boolean: #fcd34d;
+  --jp-null: #a1a1aa;
+  --jp-punctuation: #71717a;
+
+  --jp-flash-updated: rgba(245, 158, 11, 0.32);
+  --jp-flash-added: rgba(34, 197, 94, 0.25);
+  --jp-streaming-accent: #60a5fa;
+  --jp-match-bg: rgba(250, 204, 21, 0.28);
+  --jp-match-active-bg: rgba(245, 158, 11, 0.62);
+}

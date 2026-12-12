@@ -1,0 +1,78 @@
+{
+  "name": "json-pulse",
+  "version": "0.0.1",
+  "description": "DevTools-grade streaming JSON inspector for React 19. Streams incomplete JSON live, flashes diffs like Chrome DevTools, virtualizes 100k+ nodes with zero runtime dependencies.",
+  "license": "MIT",
+  "homepage": "https://github.com/002love/json-pulse#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/002love/json-pulse.git",
+    "directory": "packages/json-pulse"
+  },
+  "bugs": {
+    "url": "https://github.com/002love/json-pulse/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "main": "./dist/index.mjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs"
+    },
+    "./core": {
+      "types": "./dist/core/index.d.ts",
+      "import": "./dist/core/index.mjs"
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "keywords": [
+    "json",
+    "json-inspector",
+    "json-viewer",
+    "streaming-json",
+    "partial-json",
+    "react-json-view",
+    "react-19",
+    "devtools",
+    "virtualized",
+    "diff",
+    "llm",
+    "ai-sdk",
+    "mcp",
+    "shadcn"
+  ],
+  "peerDependencies": {
+    "react": ">=18.0.0",
+    "react-dom": ">=18.0.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "build": "tsdown && cp src/styles.css dist/styles.css",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "bench": "vitest run tests/benchmark.test.ts",
+    "typecheck": "tsc --noEmit",
+    "size": "node ../../scripts/check-size.mjs"
+  }
+}
