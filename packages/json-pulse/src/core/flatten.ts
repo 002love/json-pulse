@@ -9,6 +9,8 @@ export interface FlattenOptions {
   filterPaths?: ReadonlySet<string> | null;
   /** Maximum characters in collapsed inline previews. Default: 64 */
   maxPreviewChars?: number;
+  /** Sort object keys alphabetically when projecting rows. Default: false */
+  sortKeys?: boolean;
 }
 
 export function isExpandableNode(node: JsonNode): boolean {
@@ -50,6 +52,7 @@ export function flattenTree(
   const showPendingKey = options.showPendingKey ?? true;
   const filterPaths = options.filterPaths ?? null;
   const maxPreviewChars = options.maxPreviewChars ?? 64;
+  const sortKeys = options.sortKeys ?? false;
 
   // Iterative DFS stack to avoid call-stack overflow on deeply nested JSON
   interface WalkItem {
@@ -151,9 +154,15 @@ export function flattenTree(
           pendingKeyText: node.pendingKey,
         });
       }
-      // Push children in reverse order so they pop in original order
-      for (let i = node.entries.length - 1; i >= 0; i--) {
-        const entry = node.entries[i]!;
+      const entries =
+        sortKeys && node.entries.length > 1
+          ? node.entries
+              .slice()
+              .sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
+          : node.entries;
+      // Push children in reverse order so they pop in original (or sorted) order
+      for (let i = entries.length - 1; i >= 0; i--) {
+        const entry = entries[i]!;
         stack.push({
           node: entry.node,
           parentPath: node.path,

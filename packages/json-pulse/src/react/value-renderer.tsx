@@ -4,6 +4,13 @@ import type { FlatRow, JsonNode, TextRange } from '../core/types.js';
 import { HighlightText } from './highlight-text.js';
 
 const MAX_INLINE_STRING_LEN = 120;
+const CONTROL_CHAR_RE = /[\n\r\t]/g;
+
+function replaceControlChar(ch: string): string {
+  if (ch === '\n') return '↵';
+  if (ch === '\r') return '␍';
+  return '⇥';
+}
 
 export interface ValueRendererProps {
   readonly row: FlatRow;
@@ -92,11 +99,14 @@ export function ValueRenderer({
 
     case 'string': {
       const semantic = classifyStringValue(node.value);
-      const hasNewline = node.value.includes('\n');
-      const isLong = node.value.length > MAX_INLINE_STRING_LEN || hasNewline;
-      const displayStr = isLong
-        ? node.value.replace(/\s+/g, ' ').slice(0, MAX_INLINE_STRING_LEN)
+      const isTruncated = node.value.length > MAX_INLINE_STRING_LEN;
+      const hasNewline = node.value.includes('\n') || node.value.includes('\r');
+      const isInspectable = isTruncated || hasNewline;
+      const rawSlice = isTruncated
+        ? node.value.slice(0, MAX_INLINE_STRING_LEN)
         : node.value;
+      // Strict 1-to-1 control character mapping preserves exact string length & search valueRanges indices
+      const displayStr = rawSlice.replace(CONTROL_CHAR_RE, replaceControlChar);
 
       const content = (
         <HighlightText
@@ -136,10 +146,10 @@ export function ValueRenderer({
           ) : (
             content
           )}
-          {isLong && <span className="jp-ellipsis">…</span>}
+          {isTruncated && <span className="jp-ellipsis">…</span>}
           {!isStreaming && <span className="jp-quote">&quot;</span>}
           {isStreaming && <span className="jp-caret" aria-hidden="true" />}
-          {isLong && onInspectString && (
+          {isInspectable && onInspectString && (
             <button
               type="button"
               className="jp-expand-str-btn"
@@ -149,7 +159,7 @@ export function ValueRenderer({
               }}
               title="Inspect full string"
             >
-              +{node.value.length - displayStr.length > 0 ? `${node.value.length} chars` : 'multiline'}
+              +{isTruncated ? `${node.value.length} chars` : 'multiline'}
             </button>
           )}
         </span>
