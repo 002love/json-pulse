@@ -3,19 +3,15 @@ import { REGISTRY_URL } from './constants';
 export interface RecipeItem {
   id: string;
   label: string;
-  filename: string;
   summary: string;
   code: string;
-  language: 'tsx' | 'ts' | 'css';
 }
 
 export const RECIPES: readonly RecipeItem[] = [
   {
     id: 'quickstart',
-    label: 'Quick Start',
-    filename: 'payload-viewer.tsx',
-    summary: 'Drop-in React 19 replacement for react-json-view with built-in virtualization and search.',
-    language: 'tsx',
+    label: 'Quick start',
+    summary: 'Inspect any JS value with virtualization, keyboard navigation, and search enabled by default.',
     code: `import { JsonInspector } from 'json-pulse';
 import 'json-pulse/styles.css';
 
@@ -23,48 +19,24 @@ export function PayloadViewer({ data }: { data: unknown }) {
   return (
     <JsonInspector
       value={data}
-      expandDepth={2}
-      highlightChanges
-      virtualized
-      searchable
       height={420}
-      onCopyPath={(path) => console.log('Copied:', path)}
+      onCopyPath={(path) => console.log(path)}
     />
   );
 }`,
   },
   {
     id: 'ai-sdk',
-    label: 'Streaming LLM / AI SDK',
-    filename: 'tool-call-stream.tsx',
-    summary: 'Pass raw unclosed chunks from SSE or Vercel AI SDK — fences and partial tokens repair live.',
-    language: 'tsx',
-    code: `import { useEffect, useState } from 'react';
-import { JsonInspector } from 'json-pulse';
+    label: 'AI SDK stream',
+    summary: 'Pass raw unclosed chunks from SSE or Vercel AI SDK. Code fences and incomplete tokens repair live.',
+    code: `import { JsonInspector } from 'json-pulse';
 import 'json-pulse/styles.css';
 
-// Works with raw SSE chunks or Vercel AI SDK useObject() / streamText()
-export function StreamingToolCall({ stream }: { stream: ReadableStream<string> }) {
-  const [raw, setRaw] = useState('');
-
-  useEffect(() => {
-    const reader = stream.getReader();
-    let cancelled = false;
-    (async () => {
-      while (!cancelled) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        setRaw((prev) => prev + value);
-      }
-    })();
-    return () => { cancelled = true; reader.cancel(); };
-  }, [stream]);
-
+export function ToolCallStream({ raw }: { raw: string }) {
   return (
     <JsonInspector
-      partial={raw} // e.g. '\`\`\`json\\n{"tool":"search","query":"React 19'
+      partial={raw} // e.g. '{"tool":"search","query":"React'
       expandDepth={3}
-      highlightChanges
       followStream
       height={420}
     />
@@ -73,90 +45,61 @@ export function StreamingToolCall({ stream }: { stream: ReadableStream<string> }
   },
   {
     id: 'mcp',
-    label: 'MCP Inspector',
-    filename: 'mcp-trace-panel.tsx',
-    summary: 'Inspect Model Context Protocol tool arguments and results with diff flashes and JSONPath copy.',
-    language: 'tsx',
+    label: 'MCP inspector',
+    summary: 'Highlight live tool updates and format domain fields with renderValue.',
     code: `import { JsonInspector } from 'json-pulse';
 import 'json-pulse/styles.css';
 
-export function McpTracePanel({
-  invocation,
-  onCopyPath,
-}: {
-  invocation: { tool: string; args: unknown; result?: unknown; latencyMs?: number };
-  onCopyPath: (path: string) => void;
-}) {
+export function McpTrace({ trace }: { trace: unknown }) {
   return (
     <JsonInspector
-      value={invocation}
-      expandDepth={3}
+      value={trace}
       highlightChanges
-      flashDurationMs={1000}
-      searchable
-      onCopyPath={onCopyPath}
-      renderValue={(node) => {
-        if (node.kind === 'number' && node.path.endsWith('.latencyMs')) {
-          return <span className="jp-val-number">{node.value} ms</span>;
-        }
-        return undefined;
-      }}
+      renderValue={(node) =>
+        node.kind === 'number' && node.path.endsWith('Ms')
+          ? <span className="jp-val-number">{node.value} ms</span>
+          : undefined
+      }
     />
   );
 }`,
   },
   {
     id: 'headless',
-    label: 'Headless Core',
-    filename: 'stream-engine.ts',
-    summary: 'Use json-pulse/core (~5.9 KB gzip, zero React deps) in Node, Workers, RSC, or custom UIs.',
-    language: 'ts',
+    label: 'Headless core',
+    summary: 'Use json-pulse/core (6.3 KB gzip, zero React deps) in Node, Workers, RSC, or custom UIs.',
     code: `import {
   StreamingJsonParser,
   computeDiff,
-  createInitialExpandedPaths,
-  flattenTree,
   searchTree,
   toValue,
 } from 'json-pulse/core';
 
 const parser = new StreamingJsonParser();
-const snap1 = parser.update('{"tool": "sql", "query": "SELECT *');
-const snap2 = parser.update('{"tool": "sql", "query": "SELECT * FROM events", "limit": 20}');
+const a = parser.update('{"tool":"sql","query":"SELECT *');
+const b = parser.update('{"tool":"sql","query":"SELECT * FROM logs","limit":20}');
 
-const plain = toValue(snap2.root);
-const diff = computeDiff(snap1.root, snap2.root, 1);
-// => Map { '$.limit' => { kind: 'added', generation: 1 } }
-
-const expanded = createInitialExpandedPaths(snap2.root, 2);
-const { rows } = flattenTree(snap2.root, expanded);
-const { matches } = searchTree(snap2.root, 'events');`,
+const value = toValue(b.root);
+const diff = computeDiff(a.root, b.root, 1);
+const { matches } = searchTree(b.root, 'logs');`,
   },
   {
     id: 'shadcn',
-    label: 'shadcn/ui & Theming',
-    filename: 'components/ui/json-inspector.tsx',
-    summary: `Install via \`npx shadcn@latest add ${REGISTRY_URL}\` — pulls json-pulse and maps shadcn tokens.`,
-    language: 'tsx',
+    label: 'shadcn/ui',
+    summary: `Run npx shadcn@latest add ${REGISTRY_URL} to install json-pulse with a thin theme wrapper.`,
     code: `'use client';
 
-import {
-  JsonInspector as BaseJsonInspector,
-  type JsonInspectorProps,
-} from 'json-pulse';
+import { JsonInspector as Base, type JsonInspectorProps } from 'json-pulse';
 import 'json-pulse/styles.css';
 
-export function JsonInspector({ className, style, ...props }: JsonInspectorProps) {
+export function JsonInspector({ style, ...props }: JsonInspectorProps) {
   return (
-    <BaseJsonInspector
+    <Base
       theme="auto"
-      className={className}
       style={{
         ['--jp-bg' as string]: 'var(--background)',
-        ['--jp-bg-subtle' as string]: 'var(--muted)',
         ['--jp-fg' as string]: 'var(--foreground)',
         ['--jp-border' as string]: 'var(--border)',
-        ['--jp-radius' as string]: 'var(--radius, 0.5rem)',
         ...style,
       }}
       {...props}
@@ -166,138 +109,67 @@ export function JsonInspector({ className, style, ...props }: JsonInspectorProps
   },
 ];
 
-export interface PropDoc {
-  name: string;
-  type: string;
-  defaultValue: string;
-  description: string;
+export const MIGRATION_DIFF = [
+  { sign: '-', text: "import ReactJson from 'react-json-view';" },
+  { sign: '+', text: "import { JsonInspector } from 'json-pulse';" },
+  { sign: '+', text: "import 'json-pulse/styles.css';" },
+  { sign: '-', text: '<ReactJson src={data} />' },
+  { sign: '+', text: '<JsonInspector value={data} />' },
+] as const;
+
+export interface FeatureComparisonRow {
+  feature: string;
+  pulse: string;
+  rjv: string;
+  uiw: string;
+  lite: string;
 }
 
-export const CORE_PROPS: readonly PropDoc[] = [
+/**
+ * Verified directly via `npm view` (react-json-view@1.21.3,
+ * @uiw/react-json-view@2.0.0-alpha.46, react-json-view-lite@2.5.0, json-pulse).
+ */
+export const COMPARISON_FEATURE_ROWS: readonly FeatureComparisonRow[] = [
   {
-    name: 'value',
-    type: 'unknown',
-    defaultValue: '—',
-    description: 'Static or live JavaScript object, array, or primitive.',
+    feature: 'Partial / unclosed JSON stream',
+    pulse: '✓',
+    rjv: '—',
+    uiw: '—',
+    lite: '—',
   },
   {
-    name: 'partial',
-    type: 'string',
-    defaultValue: '—',
-    description: 'Complete or unclosed streaming JSON string (strips LLM fences).',
+    feature: 'Virtualized 100k+ nodes',
+    pulse: '✓',
+    rjv: '—',
+    uiw: '—',
+    lite: '—',
   },
   {
-    name: 'expandDepth',
-    type: 'number',
-    defaultValue: '2',
-    description: 'Initial auto-expand depth (0 = collapsed root, Infinity = all).',
+    feature: 'Live diff highlights',
+    pulse: '✓',
+    rjv: '—',
+    uiw: '—',
+    lite: '—',
   },
   {
-    name: 'highlightChanges',
-    type: 'boolean',
-    defaultValue: 'true',
-    description: 'Chrome DevTools-style green (added) and amber (updated) flashes.',
+    feature: 'Inline value editing',
+    pulse: '—',
+    rjv: '✓',
+    uiw: '✓',
+    lite: '—',
   },
   {
-    name: 'virtualized',
-    type: 'boolean',
-    defaultValue: 'true',
-    description: 'Built-in zero-dep fixed-row virtualization for 100k+ nodes.',
+    feature: 'Peer React',
+    pulse: '≥18',
+    rjv: '≤17',
+    uiw: '≥18',
+    lite: '≥18',
   },
   {
-    name: 'followStream',
-    type: 'boolean',
-    defaultValue: 'false',
-    description: 'Auto-scroll viewport to track the active streaming cursor.',
-  },
-  {
-    name: 'searchable',
-    type: 'boolean',
-    defaultValue: 'true',
-    description: 'Full-tree `/` search with auto-expand and Filter mode.',
-  },
-  {
-    name: 'theme',
-    type: "'auto' | 'light' | 'dark'",
-    defaultValue: "'auto'",
-    description: 'Auto-inherits `.dark` and shadcn CSS variables, or forces mode.',
-  },
-  {
-    name: 'onCopyPath / onCopyValue',
-    type: '(path) => void',
-    defaultValue: '—',
-    description: 'Fired on `p` / `c` keyboard shortcuts or hover action buttons.',
-  },
-  {
-    name: 'onStatsChange',
-    type: '(stats) => void',
-    defaultValue: '—',
-    description: 'Live `{ totalNodes, visibleRows, renderedRows, status }` telemetry.',
-  },
-];
-
-export interface ComparisonRow {
-  name: string;
-  highlight?: boolean;
-  note: string;
-  react19: { text: string; tone: 'good' | 'warn' | 'bad' | 'muted' };
-  streaming: { text: string; tone: 'good' | 'warn' | 'bad' | 'muted' };
-  diffFlash: { text: string; tone: 'good' | 'warn' | 'bad' | 'muted' };
-  virtualized: { text: string; tone: 'good' | 'warn' | 'bad' | 'muted' };
-  deps: string;
-  gzip: string;
-}
-
-export const COMPARISON_ROWS: readonly ComparisonRow[] = [
-  {
-    name: 'json-pulse',
-    highlight: true,
-    note: 'React 19 UI + headless core',
-    react19: { text: 'Native', tone: 'good' },
-    streaming: { text: 'Incremental + fences', tone: 'good' },
-    diffFlash: { text: 'Added + Updated', tone: 'good' },
-    virtualized: { text: 'Built-in (108k+)', tone: 'good' },
-    deps: '0',
-    gzip: '10.7 KB',
-  },
-  {
-    name: 'react-json-view',
-    note: 'Unmaintained since Mar 2021',
-    react19: { text: 'Broken peer deps', tone: 'bad' },
-    streaming: { text: 'No', tone: 'muted' },
-    diffFlash: { text: 'No', tone: 'muted' },
-    virtualized: { text: 'No (freezes)', tone: 'bad' },
-    deps: '7+',
-    gzip: '~38 KB',
-  },
-  {
-    name: '@uiw/react-json-view',
-    note: 'Modular React tree viewer',
-    react19: { text: 'Yes', tone: 'good' },
-    streaming: { text: 'No', tone: 'muted' },
-    diffFlash: { text: 'No', tone: 'muted' },
-    virtualized: { text: 'No', tone: 'muted' },
-    deps: '3+',
-    gzip: '~18 KB',
-  },
-  {
-    name: 'react-json-view-lite',
-    note: 'Minimal static JSON tree',
-    react19: { text: 'Yes', tone: 'good' },
-    streaming: { text: 'No', tone: 'muted' },
-    diffFlash: { text: 'No', tone: 'muted' },
-    virtualized: { text: 'No', tone: 'muted' },
-    deps: '0',
-    gzip: '~4.5 KB',
-  },
-  {
-    name: 'jsonrepair',
-    note: 'String repair utility (no UI)',
-    react19: { text: 'N/A (parser only)', tone: 'muted' },
-    streaming: { text: 'Batch repair', tone: 'warn' },
-    diffFlash: { text: 'No UI', tone: 'muted' },
-    virtualized: { text: 'No UI', tone: 'muted' },
-    deps: '0',
-    gzip: '~11 KB',
+    feature: 'Direct dependencies',
+    pulse: '0',
+    rjv: '4',
+    uiw: '0',
+    lite: '0',
   },
 ];
