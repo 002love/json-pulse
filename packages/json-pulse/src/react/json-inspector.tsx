@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useDeferredValue,
   useEffect,
   useMemo,
   useRef,
@@ -59,6 +60,7 @@ export function JsonInspector({
   showToolbar = true,
   theme = 'auto',
   followStream = false,
+  sortKeys = false,
   maxPreviewChars = 64,
   renderValue,
   onCopyValue,
@@ -199,15 +201,19 @@ export function JsonInspector({
     };
   }, []);
 
-  // 4. Search state
+  // 4. Search state (deferred so typing in `/` never freezes 100k+ node trees)
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const deferredSearchQuery = useDeferredValue(searchQuery);
   const [filterMatchesOnly, setFilterMatchesOnly] = useState(false);
   const [activeMatchIndex, setActiveMatchIndex] = useState(0);
 
   const searchResult = useMemo(
-    () => (searchable && searchQuery.length > 0 ? searchTree(root, searchQuery) : null),
-    [root, searchable, searchQuery],
+    () =>
+      searchable && deferredSearchQuery.length > 0
+        ? searchTree(root, deferredSearchQuery)
+        : null,
+    [root, searchable, deferredSearchQuery],
   );
 
   const matches = searchResult?.matches ?? [];
@@ -219,12 +225,21 @@ export function JsonInspector({
     () =>
       flattenTree(root, expandedPaths, {
         filterPaths:
-          filterMatchesOnly && searchResult && searchQuery.length > 0
+          filterMatchesOnly && searchResult && deferredSearchQuery.length > 0
             ? searchResult.matchedBranchPaths
             : null,
         maxPreviewChars,
+        sortKeys,
       }),
-    [root, expandedPaths, filterMatchesOnly, searchResult, searchQuery, maxPreviewChars],
+    [
+      root,
+      expandedPaths,
+      filterMatchesOnly,
+      searchResult,
+      deferredSearchQuery,
+      maxPreviewChars,
+      sortKeys,
+    ],
   );
 
   const { rows, indexByPath, totalNodes } = flatResult;
@@ -298,14 +313,55 @@ export function JsonInspector({
     }
   }, [indexByPath, virtualizer]);
 
+  // Smart followStream: pauses automatically when the user scrolls up, resumes at bottom
+  const followPausedRef = useRef(false);
+  const lastAutoScrollTopRef = useRef<number | null>(null);
+  const isEmptyRoot = root === null;
+
+  useEffect(() => {
+    if (!followStream || isEmptyRoot) {
+      followPausedRef.current = false;
+      lastAutoScrollTopRef.current = null;
+    }
+  }, [followStream, isEmptyRoot]);
+
+  const handleViewportScroll = useCallback(() => {
+    virtualizer.onScroll();
+    if (!followStream) {
+      return;
+    }
+    const el = treeScrollRef.current;
+    if (!el) {
+      return;
+    }
+    const currentTop = el.scrollTop;
+    if (
+      lastAutoScrollTopRef.current !== null &&
+      Math.abs(currentTop - lastAutoScrollTopRef.current) <= 1
+    ) {
+      lastAutoScrollTopRef.current = null;
+      return;
+    }
+    lastAutoScrollTopRef.current = null;
+
+    const viewHeight = el.clientHeight > 0 ? el.clientHeight : fallbackHeight;
+    const contentHeight = Math.max(el.scrollHeight, virtualizer.totalHeight);
+    followPausedRef.current = contentHeight - (currentTop + viewHeight) > rowHeight;
+  }, [virtualizer, followStream, fallbackHeight, rowHeight]);
+
   // Optional followStream auto-scroll
   useEffect(() => {
-    if (!followStream || status !== 'streaming' || !activePath) {
+    if (!followStream || followPausedRef.current || status !== 'streaming' || !activePath) {
       return;
     }
     const idx = indexByPath.get(activePath);
     if (idx !== undefined) {
+      const el = treeScrollRef.current;
+      const prevTop = el?.scrollTop ?? 0;
       virtualizer.scrollToIndex(idx, 'nearest');
+      if (el && el.scrollTop !== prevTop) {
+        lastAutoScrollTopRef.current = el.scrollTop;
+      }
     }
   }, [followStream, status, activePath, indexByPath, virtualizer]);
 
@@ -350,19 +406,42 @@ export function JsonInspector({
     [matches, indexByPath, virtualizer],
   );
 
-  // Auto-jump to first match when search query changes
+  // Reset stale selection / popover cleanly when document changes or selected path disappears
   const prevQueryRef = useRef<string>('');
   useEffect(() => {
-    if (searchQuery === prevQueryRef.current) {
+    if (selectedPath !== null && !indexByPath.has(selectedPath)) {
+      if (deferredSearchQuery !== prevQueryRef.current && matches.length > 0) {
+        return;
+      }
+      setSelectedPath(null);
+      onSelect?.(null, null);
+    }
+  }, [selectedPath, indexByPath, onSelect, deferredSearchQuery, matches.length]);
+
+  useEffect(() => {
+    if (inspectedString !== null && (root === null || !indexByPath.has(inspectedString.path))) {
+      setInspectedString(null);
+    }
+  }, [inspectedString, root, indexByPath]);
+
+  useEffect(() => {
+    if (root === null) {
+      pendingScrollPathRef.current = null;
+    }
+  }, [root]);
+
+  // Auto-jump to first match when deferred search query changes
+  useEffect(() => {
+    if (deferredSearchQuery === prevQueryRef.current) {
       return;
     }
-    prevQueryRef.current = searchQuery;
-    if (searchQuery.length > 0 && matches.length > 0) {
+    prevQueryRef.current = deferredSearchQuery;
+    if (deferredSearchQuery.length > 0 && matches.length > 0) {
       focusMatchAt(0, matches);
     } else {
       setActiveMatchIndex(0);
     }
-  }, [searchQuery, matches, focusMatchAt]);
+  }, [deferredSearchQuery, matches, focusMatchAt]);
 
   // Selection & row callbacks
   const handleSelectPath = useCallback(
@@ -378,6 +457,17 @@ export function JsonInspector({
       }
     },
     [indexByPath, onSelect, rows],
+  );
+
+  const handleRowSelect = useCallback(
+    (path: string) => {
+      handleSelectPath(path);
+      const viewport = treeScrollRef.current;
+      if (viewport && typeof document !== 'undefined' && document.activeElement !== viewport) {
+        viewport.focus({ preventScroll: true });
+      }
+    },
+    [handleSelectPath],
   );
 
   const handleTogglePath = useCallback((path: string) => {
@@ -433,6 +523,17 @@ export function JsonInspector({
     setActiveMatchIndex(0);
     treeScrollRef.current?.focus();
   }, []);
+
+  const handleCopyAll = useCallback(() => {
+    if (root === null) {
+      return;
+    }
+    const val = toValue(root);
+    const text = JSON.stringify(val, null, 2) ?? String(val);
+    copyToClipboard(text);
+    onCopyValue?.(val, root.path);
+    showFeedback('Copied JSON');
+  }, [root, onCopyValue, showFeedback]);
 
   const handleExpandAll = useCallback(() => {
     setExpandedPaths(collectAllExpandablePaths(root));
@@ -650,6 +751,15 @@ export function JsonInspector({
             <button
               type="button"
               className="jp-tool-btn"
+              onClick={handleCopyAll}
+              disabled={root === null}
+              title="Copy full JSON"
+            >
+              Copy
+            </button>
+            <button
+              type="button"
+              className="jp-tool-btn"
               onClick={handleExpandAll}
               title="Expand all nodes"
             >
@@ -681,7 +791,7 @@ export function JsonInspector({
             onKeyDown={handleSearchKeyDown}
           />
           <span className="jp-search-count" aria-live="polite">
-            {searchQuery.length === 0
+            {deferredSearchQuery.length === 0
               ? ''
               : matches.length === 0
                 ? '0 matches'
@@ -740,13 +850,13 @@ export function JsonInspector({
         tabIndex={0}
         className="jp-viewport"
         style={viewportStyle}
-        onScroll={virtualizer.onScroll}
+        onScroll={handleViewportScroll}
         onKeyDown={handleTreeKeyDown}
       >
         {rows.length === 0 ? (
           <div className="jp-empty">
-            {searchQuery.length > 0 && filterMatchesOnly
-              ? `No nodes match "${searchQuery}"`
+            {deferredSearchQuery.length > 0 && filterMatchesOnly
+              ? `No nodes match "${deferredSearchQuery}"`
               : 'Waiting for JSON…'}
           </div>
         ) : (
@@ -775,7 +885,7 @@ export function JsonInspector({
                     searchMatch={match}
                     isActiveMatch={activeMatch?.path === row.id}
                     renderValue={renderValue}
-                    onSelect={handleSelectPath}
+                    onSelect={handleRowSelect}
                     onToggle={handleTogglePath}
                     onCopyValue={handleCopyValue}
                     onCopyPath={handleCopyPath}

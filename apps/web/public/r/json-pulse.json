@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "json-pulse",
+  "type": "registry:ui",
+  "title": "JSON Pulse Inspector",
+  "description": "DevTools-grade streaming JSON inspector for React 19. Streams incomplete LLM JSON live, flashes changes like Chrome DevTools, and virtualizes 100k+ nodes with zero runtime dependencies.",
+  "author": "dentry.rocks (https://dentry.rocks)",
+  "dependencies": [
+    "json-pulse"
+  ],
+  "files": [
+    {
+      "path": "components/ui/json-inspector.tsx",
+      "type": "registry:ui",
+      "target": "components/ui/json-inspector.tsx",
+      "content": "'use client';\n\nimport type { CSSProperties } from 'react';\nimport {\n  JsonInspector as BaseJsonInspector,\n  type JsonInspectorProps,\n} from 'json-pulse';\nimport 'json-pulse/styles.css';\n\nconst shadcnTokens = {\n  '--jp-bg': 'var(--background)',\n  '--jp-bg-subtle': 'var(--muted)',\n  '--jp-bg-hover': 'var(--muted)',\n  '--jp-bg-selected': 'var(--accent)',\n  '--jp-fg': 'var(--foreground)',\n  '--jp-fg-muted': 'var(--muted-foreground)',\n  '--jp-border': 'var(--border)',\n  '--jp-radius': 'var(--radius, 0.5rem)',\n} as CSSProperties;\n\nexport function JsonInspector({ style, theme = 'auto', ...props }: JsonInspectorProps) {\n  return (\n    <BaseJsonInspector\n      theme={theme}\n      style={{ ...shadcnTokens, ...style }}\n      {...props}\n    />\n  );\n}\n\nexport type { InspectorStats, InspectorTheme, JsonInspectorProps } from 'json-pulse';\n"
+    }
+  ]
+}

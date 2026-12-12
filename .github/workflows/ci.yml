@@ -40,8 +40,22 @@ jobs:
       - name: Test (unit, byte-by-byte fuzzing & 100k benchmark)
         run: pnpm test
 
-      - name: Build package
+      - name: Build package & web demo
         run: pnpm build
+
+      - name: Validate shadcn registry & AI docs
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const item = JSON.parse(fs.readFileSync("apps/web/dist/r/json-pulse.json", "utf8"));
+            if (!Array.isArray(item.dependencies) || !item.dependencies.includes("json-pulse")) {
+              throw new Error("shadcn registry item must depend on json-pulse");
+            }
+            if (!fs.existsSync("apps/web/dist/llms.txt") || !fs.existsSync("apps/web/dist/llms-full.txt")) {
+              throw new Error("Missing llms.txt or llms-full.txt in web dist");
+            }
+            console.log("Verified shadcn registry + llms.txt artifacts");
+          '
 
       - name: Check gzip bundle size budgets
         run: pnpm size

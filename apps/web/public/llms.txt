@@ -1,0 +1,87 @@
+# json-pulse
+
+> DevTools-grade streaming JSON inspector for React 19. Streams incomplete/unclosed LLM JSON live, flashes changes like Chrome DevTools, and virtualizes 100,000+ nodes with zero runtime dependencies (10.7 KB gzip). Drop-in React 19 alternative to `react-json-view`.
+
+## Install
+
+```bash
+npm install json-pulse
+# or
+pnpm add json-pulse
+# or shadcn/ui registry (installs json-pulse + components/ui/json-inspector.tsx)
+npx shadcn@latest add https://json-pulse.dentry.rocks/r/json-pulse.json
+```
+
+## Quick Start
+
+```tsx
+import { JsonInspector } from 'json-pulse';
+import 'json-pulse/styles.css';
+
+export function Viewer({ payload }: { payload: unknown }) {
+  return (
+    <JsonInspector
+      value={payload}
+      expandDepth={2}
+      highlightChanges
+      virtualized
+      searchable
+      height={420}
+    />
+  );
+}
+```
+
+## Streaming Partial JSON (LLM Tool Calls / SSE / Vercel AI SDK)
+
+```tsx
+import { JsonInspector } from 'json-pulse';
+import 'json-pulse/styles.css';
+
+export function ToolCallStream({ rawStream }: { rawStream: string }) {
+  return (
+    <JsonInspector
+      partial={rawStream} // accepts unclosed JSON and strips ```json fences automatically
+      expandDepth={3}
+      highlightChanges
+      followStream
+      height={420}
+    />
+  );
+}
+```
+
+## Headless Core (`json-pulse/core`, 5.9 KB gzip, 0 React deps)
+
+```ts
+import {
+  StreamingJsonParser,
+  computeDiff,
+  createInitialExpandedPaths,
+  flattenTree,
+  searchTree,
+  toValue,
+} from 'json-pulse/core';
+```
+
+## Key Props (`JsonInspectorProps`)
+
+- `value?: unknown` — Static or reactive JS object/array/primitive.
+- `partial?: string` — Complete or incomplete streaming JSON string.
+- `expandDepth?: number` (default `2`) — Initial auto-expansion depth.
+- `highlightChanges?: boolean` (default `true`) — Chrome DevTools added/updated flashes.
+- `virtualized?: boolean` (default `true`) — Built-in O(1) row virtualization (100k+ nodes @ 60fps).
+- `height?: number | string` (default `420`) — Viewport height when virtualized.
+- `searchable?: boolean` (default `true`) — `/` or `Cmd+F` full-tree search + Filter mode.
+- `followStream?: boolean` (default `false`) — Auto-scroll to active streaming node.
+- `theme?: 'auto' | 'light' | 'dark'` (default `'auto'`) — Inherits `.dark` & shadcn CSS vars.
+- `onCopyPath?: (path: string) => void` / `onCopyValue?: (value: unknown, path: string) => void`.
+- `onStatsChange?: (stats: { totalNodes, visibleRows, renderedRows, status }) => void`.
+
+## Documentation & Links
+
+- [Full LLM Documentation](https://json-pulse.dentry.rocks/llms-full.txt): Complete API, all props, core exports, recipes, CSS tokens, and benchmarks.
+- [Shadcn Registry Item](https://json-pulse.dentry.rocks/r/json-pulse.json): Registry JSON with `dependencies: ["json-pulse"]`.
+- [Interactive Demo](https://json-pulse.dentry.rocks/): Live AI stream, 108k-node stress test, live diff, and paste playground.
+- [GitHub Repository](https://github.com/002love/json-pulse)
+- [npm Package](https://www.npmjs.com/package/json-pulse)
