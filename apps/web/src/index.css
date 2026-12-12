@@ -3,60 +3,87 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ============================================================================
+   Vercel Geist Design System Tokens
+   ============================================================================ */
 :root {
   color-scheme: light;
   --background: #ffffff;
-  --foreground: #09090b;
-  --muted: #f4f4f5;
-  --muted-foreground: #71717a;
-  --accent: #e4e4e7;
-  --border: #e4e4e7;
+  --foreground: #0a0a0a;
+  --muted: #fafafa;
+  --muted-foreground: #666666;
+  --accent: #f0f0f0;
+  --border: rgba(0, 0, 0, 0.09);
   --radius: 0.5rem;
 
-  --page-bg: #fafafa;
-  --surface: #ffffff;
-  --surface-subtle: #f4f4f5;
-  --ink-secondary: #52525b;
-  --border-strong: #d4d4d8;
+  --ds-bg-page: #ffffff;
+  --ds-bg-surface: #fafafa;
+  --ds-bg-elevated: #ffffff;
+  --ds-bg-code: #fafafa;
+  --ds-fg: #0a0a0a;
+  --ds-fg-secondary: #525252;
+  --ds-fg-muted: #737373;
+  --ds-grid-line: rgba(0, 0, 0, 0.085);
+  --ds-border-strong: rgba(0, 0, 0, 0.16);
+  --ds-crosshair: rgba(0, 0, 0, 0.32);
+  --ds-dot-color: rgba(0, 0, 0, 0.11);
+  --ds-accent-blue: #0070f3;
+  --ds-accent-cyan: #06b6d4;
+  --ds-accent-emerald: #10b981;
+  --ds-accent-amber: #f59e0b;
+  --ds-accent-pink: #ec4899;
 }
 
 .dark {
   color-scheme: dark;
-  --background: #0b0b0e;
-  --foreground: #f4f4f5;
-  --muted: #141418;
-  --muted-foreground: #a1a1aa;
-  --accent: #27272a;
-  --border: #232329;
+  --background: #000000;
+  --foreground: #ededed;
+  --muted: #0a0a0a;
+  --muted-foreground: #888888;
+  --accent: #1a1a1a;
+  --border: rgba(255, 255, 255, 0.11);
 
-  --page-bg: #08080a;
-  --surface: #0e0e12;
-  --surface-subtle: #14141a;
-  --ink-secondary: #a1a1aa;
-  --border-strong: #32323c;
+  --ds-bg-page: #000000;
+  --ds-bg-surface: #0a0a0a;
+  --ds-bg-elevated: #0d0d0d;
+  --ds-bg-code: #070707;
+  --ds-fg: #ededed;
+  --ds-fg-secondary: #a1a1a1;
+  --ds-fg-muted: #737373;
+  --ds-grid-line: rgba(255, 255, 255, 0.1);
+  --ds-border-strong: rgba(255, 255, 255, 0.2);
+  --ds-crosshair: rgba(255, 255, 255, 0.38);
+  --ds-dot-color: rgba(255, 255, 255, 0.12);
+  --ds-accent-blue: #3291ff;
+  --ds-accent-cyan: #50e3c2;
+  --ds-accent-emerald: #34d399;
+  --ds-accent-amber: #f5a623;
+  --ds-accent-pink: #f81ce5;
 }
 
 @layer base {
   html {
-    background-color: var(--page-bg);
-    color: var(--foreground);
+    background-color: var(--ds-bg-page);
+    color: var(--ds-fg);
     font-family:
-      'Inter',
-      ui-sans-serif,
-      system-ui,
+      'Geist',
       -apple-system,
       BlinkMacSystemFont,
+      'Segoe UI',
+      Roboto,
       sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
     scroll-behavior: smooth;
   }
 
   body {
     margin: 0;
     min-height: 100vh;
-    background-color: var(--page-bg);
-    color: var(--foreground);
+    background-color: var(--ds-bg-page);
+    color: var(--ds-fg);
+    overflow-x: hidden;
   }
 
   code,
@@ -64,7 +91,7 @@
   kbd,
   .font-mono {
     font-family:
-      'JetBrains Mono',
+      'Geist Mono',
       ui-monospace,
       SFMono-Regular,
       Menlo,
@@ -74,59 +101,167 @@
   }
 }
 
-/* Seamless integration of JsonInspector inside workbench panels */
+/* ============================================================================
+   Vercel Architectural Grid, Dot Matrix & Prismatic Horizon Effects
+   ============================================================================ */
+.vercel-dot-grid {
+  background-image: radial-gradient(var(--ds-dot-color) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.vercel-hero-title {
+  background: linear-gradient(180deg, #000000 0%, #000000 55%, rgba(0, 0, 0, 0.62) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.dark .vercel-hero-title {
+  background: linear-gradient(180deg, #ffffff 0%, #ffffff 58%, rgba(255, 255, 255, 0.64) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Subtle Vercel prismatic aurora behind the hero workbench */
+.vercel-prism-glow {
+  background:
+    radial-gradient(60% 70% at 24% 0%, rgba(0, 112, 243, 0.12) 0%, transparent 70%),
+    radial-gradient(50% 60% at 78% 10%, rgba(121, 40, 202, 0.09) 0%, transparent 70%),
+    radial-gradient(45% 55% at 50% 20%, rgba(6, 182, 212, 0.08) 0%, transparent 72%);
+}
+
+.dark .vercel-prism-glow {
+  background:
+    radial-gradient(56% 72% at 22% 0%, rgba(0, 112, 243, 0.22) 0%, transparent 72%),
+    radial-gradient(48% 68% at 78% 5%, rgba(121, 40, 202, 0.16) 0%, transparent 72%),
+    radial-gradient(42% 60% at 50% 18%, rgba(80, 227, 194, 0.12) 0%, transparent 74%);
+}
+
+/* 1px luminous spectrum beam along top of active console */
+.vercel-prism-beam {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(0, 112, 243, 0.9) 25%,
+    rgba(80, 227, 194, 0.95) 55%,
+    rgba(168, 85, 247, 0.85) 85%,
+    transparent 100%
+  );
+}
+
+/* Subtle crosshair registration marks at grid intersections */
+.grid-crosshair {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.grid-crosshair::before,
+.grid-crosshair::after {
+  content: '';
+  position: absolute;
+  background: var(--ds-crosshair);
+}
+
+.grid-crosshair::before {
+  top: 5px;
+  left: 0;
+  width: 11px;
+  height: 1px;
+}
+
+.grid-crosshair::after {
+  left: 5px;
+  top: 0;
+  width: 1px;
+  height: 11px;
+}
+
+/* ============================================================================
+   Geist-Tuned JsonInspector Integration
+   ============================================================================ */
 .jp-workbench-inspector.jp-root {
   border: none;
   border-radius: 0;
-  --jp-font-mono:
-    'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --jp-font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  background: var(--ds-bg-page);
+  --jp-bg: var(--ds-bg-page);
+  --jp-bg-subtle: var(--ds-bg-surface);
+  --jp-bg-hover: rgba(0, 0, 0, 0.035);
+  --jp-bg-selected: rgba(0, 112, 243, 0.09);
+  --jp-fg: var(--ds-fg);
+  --jp-fg-muted: var(--ds-fg-muted);
+  --jp-border: var(--ds-grid-line);
+  --jp-key: #7928ca;
+  --jp-string: #0f766e;
+  --jp-number: #0070f3;
+  --jp-boolean: #b45309;
+  --jp-streaming-accent: #0070f3;
+  --jp-font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --jp-font-sans: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
   --jp-font-size: 12.5px;
+}
+
+.dark .jp-workbench-inspector.jp-root {
+  background: #050505;
+  --jp-bg: #050505;
+  --jp-bg-subtle: #0a0a0a;
+  --jp-bg-hover: rgba(255, 255, 255, 0.045);
+  --jp-bg-selected: rgba(50, 145, 255, 0.16);
+  --jp-key: #c084fc;
+  --jp-string: #50e3c2;
+  --jp-number: #60a5fa;
+  --jp-boolean: #f5a623;
+  --jp-streaming-accent: #3291ff;
+  --jp-flash-added: rgba(80, 227, 194, 0.25);
+  --jp-flash-updated: rgba(245, 166, 35, 0.32);
 }
 
 .jp-workbench-inspector .jp-viewport {
   scrollbar-width: thin;
-  scrollbar-color: var(--border-strong) transparent;
+  scrollbar-color: var(--ds-border-strong) transparent;
 }
 
-/* Syntax tokens for recipe code blocks */
+.jp-workbench-inspector .jp-toolbar {
+  padding: 7px 12px;
+}
+
+/* ============================================================================
+   Syntax Highlighting (Geist Palette)
+   ============================================================================ */
 .tok-kw {
-  color: #7c3aed;
+  color: #7928ca;
 }
 .tok-str {
-  color: #15803d;
+  color: #0f766e;
 }
 .tok-num {
-  color: #1d4ed8;
+  color: #0070f3;
 }
 .tok-com {
-  color: #71717a;
+  color: #737373;
   font-style: italic;
 }
 .tok-tag {
   color: #0369a1;
 }
-.tok-prop {
-  color: #b45309;
-}
 
 .dark .tok-kw {
-  color: #c4b5fd;
+  color: #f472b6;
 }
 .dark .tok-str {
-  color: #86efac;
+  color: #50e3c2;
 }
 .dark .tok-num {
-  color: #93c5fd;
+  color: #60a5fa;
 }
 .dark .tok-com {
-  color: #71717a;
+  color: #666666;
 }
 .dark .tok-tag {
-  color: #7dd3fc;
-}
-.dark .tok-prop {
-  color: #fcd34d;
+  color: #93c5fd;
 }
 
 @keyframes wire-caret {
@@ -140,5 +275,42 @@
 }
 
 .wire-caret {
-  animation: wire-caret 0.8s steps(2, start) infinite;
+  animation: wire-caret 0.75s steps(2, start) infinite;
+}
+
+/* Range slider styled to Geist precision */
+.geist-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--ds-border-strong);
+  outline: none;
+}
+
+.geist-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--ds-fg);
+  border: 2px solid var(--ds-bg-page);
+  box-shadow: 0 0 0 1px var(--ds-border-strong);
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+
+.geist-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+.geist-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--ds-fg);
+  border: 2px solid var(--ds-bg-page);
+  box-shadow: 0 0 0 1px var(--ds-border-strong);
+  cursor: pointer;
 }

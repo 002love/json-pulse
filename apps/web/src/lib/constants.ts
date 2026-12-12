@@ -12,6 +12,13 @@ export const INSTALL_COMMANDS: Record<PackageManager, string> = {
   shadcn: `npx shadcn@latest add ${REGISTRY_URL}`,
 };
 
+export const HERO_METRICS = [
+  { value: '10.7 KB', label: 'Gzipped UI + Core' },
+  { value: '0', label: 'Runtime dependencies' },
+  { value: '108,004', label: 'Nodes @ 60fps virtualized' },
+  { value: '100%', label: 'Byte-by-byte fuzz verified' },
+] as const;
+
 export const HERO_BADGES = [
   '10.7 KB gzip',
   '0 runtime deps',

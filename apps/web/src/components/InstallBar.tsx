@@ -26,9 +26,9 @@ export function InstallBar({ onCopied }: InstallBarProps) {
   };
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-1">
+    <div className="inline-flex flex-col sm:flex-row sm:items-center gap-1.5 rounded-full border border-[var(--ds-grid-line)] bg-[var(--ds-bg-elevated)] p-1 shadow-[0_1px_2px_rgba(0,0,0,0.04)] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.04)] max-w-full">
       <div
-        className="inline-flex items-center rounded-md bg-[var(--surface-subtle)] p-0.5 shrink-0"
+        className="inline-flex items-center rounded-full bg-[var(--ds-bg-surface)] border border-[var(--ds-grid-line)] p-0.5 shrink-0"
         role="tablist"
         aria-label="Package manager"
       >
@@ -41,10 +41,10 @@ export function InstallBar({ onCopied }: InstallBarProps) {
               role="tab"
               aria-selected={active}
               onClick={() => setPm(item)}
-              className={`px-2.5 py-1 text-[11px] font-medium rounded-[5px] transition-colors cursor-pointer ${
+              className={`px-2.5 h-7 text-[11.5px] font-medium rounded-full transition-all cursor-pointer ${
                 active
-                  ? 'bg-[var(--surface)] text-[var(--foreground)] shadow-2xs border border-[var(--border)]'
-                  : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)] border border-transparent'
+                  ? 'bg-[var(--ds-fg)] text-[var(--ds-bg-page)]'
+                  : 'text-[var(--ds-fg-muted)] hover:text-[var(--ds-fg)]'
               }`}
             >
               {item}
@@ -57,18 +57,15 @@ export function InstallBar({ onCopied }: InstallBarProps) {
         type="button"
         onClick={handleCopy}
         title="Click to copy install command"
-        className="group flex items-center justify-between gap-3 flex-1 min-w-0 px-2.5 py-1 rounded-md text-left hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
+        className="group flex items-center justify-between gap-3 h-8 px-3 rounded-full text-left hover:bg-[var(--ds-bg-surface)] transition-colors cursor-pointer min-w-0 sm:w-[320px] md:w-[360px]"
       >
-        <code className="font-mono text-[12px] text-[var(--foreground)] truncate">
-          <span className="text-[var(--muted-foreground)] select-none mr-1.5">$</span>
+        <code className="font-mono text-[12px] text-[var(--ds-fg)] truncate">
+          <span className="text-[var(--ds-fg-muted)] select-none mr-1.5">▲</span>
           {command}
         </code>
-        <span className="inline-flex items-center gap-1 text-[11px] text-[var(--muted-foreground)] group-hover:text-[var(--foreground)] shrink-0">
+        <span className="inline-flex items-center gap-1 text-[11px] text-[var(--ds-fg-muted)] group-hover:text-[var(--ds-fg)] shrink-0">
           {copied ? (
-            <>
-              <CheckIcon className="w-3.5 h-3.5 text-emerald-500" />
-              <span className="text-emerald-600 dark:text-emerald-400">Copied</span>
-            </>
+            <CheckIcon className="w-3.5 h-3.5 text-emerald-500" />
           ) : (
             <CopyIcon className="w-3.5 h-3.5" />
           )}
