@@ -6,7 +6,7 @@ export const AI_TOOL_CALL_PAYLOAD = {
   tool: {
     name: 'mcp.postgres.analyze_slow_queries',
     server: 'prod-eu-central',
-    docsUrl: 'https://json-pulse.dentry.rocks/llms.txt',
+    docsUrl: 'https://json.dentry.rocks/llms.txt',
     accentColor: '#3b82f6',
   },
   arguments: {

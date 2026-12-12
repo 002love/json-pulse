@@ -1,4 +1,4 @@
-export const SITE_URL = 'https://json-pulse.dentry.rocks';
+export const SITE_URL = 'https://json.dentry.rocks';
 export const GITHUB_URL = 'https://github.com/002love/json-pulse';
 export const BENCHMARKS_URL = `${GITHUB_URL}/blob/main/docs/benchmarks.md`;
 export const NPM_URL = 'https://www.npmjs.com/package/json-pulse';

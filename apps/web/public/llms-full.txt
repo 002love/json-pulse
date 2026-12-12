@@ -16,7 +16,7 @@ npm install json-pulse
 # or
 pnpm add json-pulse
 # or via shadcn/ui registry (installs json-pulse npm dependency + thin wrapper)
-npx shadcn@latest add https://json-pulse.dentry.rocks/r/json-pulse.json
+npx shadcn@latest add https://json.dentry.rocks/r/json-pulse.json
 ```
 
 ---
@@ -211,7 +211,7 @@ const { matches, matchedBranchPaths } = searchTree(snap2.root, 'streaming');
 
 ### 6. shadcn/ui Integration & CSS Custom Properties
 
-Install via `npx shadcn@latest add https://json-pulse.dentry.rocks/r/json-pulse.json` or customize any `--jp-*` token:
+Install via `npx shadcn@latest add https://json.dentry.rocks/r/json-pulse.json` or customize any `--jp-*` token:
 
 ```css
 .jp-root {
@@ -272,8 +272,8 @@ Install via `npx shadcn@latest add https://json-pulse.dentry.rocks/r/json-pulse.
 
 ## Links
 
-- Demo: https://json-pulse.dentry.rocks/
-- Registry: https://json-pulse.dentry.rocks/r/json-pulse.json
+- Demo: https://json.dentry.rocks/
+- Registry: https://json.dentry.rocks/r/json-pulse.json
 - GitHub: https://github.com/002love/json-pulse
 - npm: https://www.npmjs.com/package/json-pulse
 - Author: https://dentry.rocks (MIT License)
