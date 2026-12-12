@@ -30,7 +30,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          registry-url: 'https://registry.npmjs.org'
           cache: pnpm
 
       - name: Install dependencies
@@ -64,12 +63,12 @@ jobs:
         working-directory: packages/json-pulse
         run: npm pack --dry-run
 
-      - name: Publish to npm
+      - name: Publish to npm via OIDC Trusted Publishing
         if: github.event_name != 'workflow_dispatch' || inputs.dry_run == false
         working-directory: packages/json-pulse
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --provenance --access public
+        run: |
+          npm --version
+          npm publish --provenance --access public
 
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')

@@ -13,8 +13,7 @@
     "url": "https://github.com/002love/json-pulse/issues"
   },
   "publishConfig": {
-    "access": "public",
-    "provenance": true
+    "access": "public"
   },
   "type": "module",
   "sideEffects": [
