@@ -37,6 +37,8 @@ export interface JsonInspectorProps {
   theme?: InspectorTheme;
   /** Auto-scroll to follow the active streaming node. Default: false */
   followStream?: boolean;
+  /** Sort object keys alphabetically in the tree view. Default: false */
+  sortKeys?: boolean;
   /** Maximum characters in collapsed container inline previews. Default: 64 */
   maxPreviewChars?: number;
   /** Custom value renderer escape hatch; return `undefined` to fall back to built-in rendering. */
