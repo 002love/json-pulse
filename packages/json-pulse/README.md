@@ -1,5 +1,7 @@
 # json-pulse
 
+[![Socket Badge](https://socket.dev/api/badge/npm/package/json-pulse)](https://socket.dev/npm/package/json-pulse)
+
 **DevTools-grade streaming JSON inspector for React 19.**  
 Streams incomplete JSON live, flashes changes like Chrome DevTools, and virtualizes 100,000+ nodes with **zero runtime dependencies** (`~10.7 KB` gzip).
 
