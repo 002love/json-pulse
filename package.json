@@ -11,7 +11,7 @@
     "test": "pnpm --filter json-pulse test",
     "test:watch": "pnpm --filter json-pulse test:watch",
     "bench": "pnpm --filter json-pulse bench",
-    "typecheck": "pnpm -r typecheck",
+    "typecheck": "pnpm --filter json-pulse build && pnpm -r typecheck",
     "size": "pnpm --filter json-pulse size"
   },
   "devDependencies": {
