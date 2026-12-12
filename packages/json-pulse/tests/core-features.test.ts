@@ -88,6 +88,57 @@ describe('flattenTree & expansion helpers', () => {
     expect(lastRow.pendingKeyText).toBe('stre');
     expect(lastRow.depth).toBe(1);
   });
+
+  it('supports alphabetical key sorting via sortKeys while preserving array order', () => {
+    const root = fromValue({
+      zebra: 1,
+      alpha: { d: 4, b: 2, c: 3 },
+      items: ['second', 'first'],
+      middle: true,
+    });
+    const expanded = collectAllExpandablePaths(root);
+
+    const unsorted = flattenTree(root, expanded);
+    expect(unsorted.rows.map((r) => r.id)).toEqual([
+      '$',
+      '$.zebra',
+      '$.alpha',
+      '$.alpha.d',
+      '$.alpha.b',
+      '$.alpha.c',
+      '$.items',
+      '$.items[0]',
+      '$.items[1]',
+      '$.middle',
+    ]);
+
+    const sorted = flattenTree(root, expanded, { sortKeys: true });
+    expect(sorted.rows.map((r) => r.id)).toEqual([
+      '$',
+      '$.alpha',
+      '$.alpha.b',
+      '$.alpha.c',
+      '$.alpha.d',
+      '$.items',
+      '$.items[0]',
+      '$.items[1]',
+      '$.middle',
+      '$.zebra',
+    ]);
+  });
+});
+
+describe('styles.css shadcn / Tailwind v3 safety', () => {
+  it('uses autonomous theme defaults without raw var(--background) substitution', async () => {
+    const fsMod = (await import('node:' + 'fs')) as {
+      readFileSync: (url: URL, encoding: string) => string;
+    };
+    const css = fsMod.readFileSync(new URL('../src/styles.css', import.meta.url), 'utf8');
+    expect(css).not.toMatch(/var\(--(?:background|foreground|muted|muted-foreground|accent|border)\b/);
+    expect(css).toContain('--jp-bg: #ffffff;');
+    expect(css).toContain('--jp-bg: #09090b;');
+    expect(css).toContain('--jp-guide:');
+  });
 });
 
 describe('computeDiff', () => {

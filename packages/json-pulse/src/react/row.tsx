@@ -34,10 +34,10 @@ export const InspectorRow = memo(function InspectorRow({
   onCopyPath,
   onInspectString,
 }: InspectorRowProps) {
-  const rowStyle: CSSProperties = {
+  const rowStyle = {
     height: rowHeight,
-    paddingLeft: `calc(8px + ${row.depth} * var(--jp-indent, 16px))`,
-  };
+    '--jp-depth': row.depth,
+  } as CSSProperties;
 
   let className = 'jp-row';
   if (isSelected) className += ' jp-row-selected';

@@ -2,13 +2,14 @@
 
 :root,
 [data-jp-theme='light'] {
-  --jp-bg: var(--background, #ffffff);
-  --jp-bg-subtle: var(--muted, #f8f8fa);
-  --jp-bg-hover: var(--muted, #f4f4f5);
-  --jp-bg-selected: var(--accent, #e4e4e7);
-  --jp-fg: var(--foreground, #18181b);
-  --jp-fg-muted: var(--muted-foreground, #71717a);
-  --jp-border: var(--border, #e4e4e7);
+  --jp-bg: #ffffff;
+  --jp-bg-subtle: #f8f8fa;
+  --jp-bg-hover: #f4f4f5;
+  --jp-bg-selected: #e4e4e7;
+  --jp-fg: #18181b;
+  --jp-fg-muted: #71717a;
+  --jp-border: #e4e4e7;
+  --jp-guide: rgba(24, 24, 27, 0.08);
 
   --jp-key: #6d28d9;
   --jp-index: #71717a;
@@ -35,13 +36,14 @@
 
 .dark,
 [data-jp-theme='dark'] {
-  --jp-bg: var(--background, #09090b);
-  --jp-bg-subtle: var(--muted, #111114);
-  --jp-bg-hover: var(--muted, #18181b);
-  --jp-bg-selected: var(--accent, #27272a);
-  --jp-fg: var(--foreground, #f4f4f5);
-  --jp-fg-muted: var(--muted-foreground, #a1a1aa);
-  --jp-border: var(--border, #27272a);
+  --jp-bg: #09090b;
+  --jp-bg-subtle: #111114;
+  --jp-bg-hover: #18181b;
+  --jp-bg-selected: #27272a;
+  --jp-fg: #f4f4f5;
+  --jp-fg-muted: #a1a1aa;
+  --jp-border: #27272a;
+  --jp-guide: rgba(244, 244, 245, 0.09);
 
   --jp-key: #c4b5fd;
   --jp-index: #71717a;
@@ -269,23 +271,41 @@
 
 /* Tree Row */
 .jp-row {
+  --jp-row-bg: var(--jp-bg);
   position: relative;
   display: flex;
   align-items: center;
   gap: 4px;
-  padding-right: 12px;
+  padding-left: calc(8px + var(--jp-depth, 0) * var(--jp-indent));
   white-space: nowrap;
   cursor: default;
   user-select: text;
 }
 
+.jp-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 16px;
+  width: calc(var(--jp-depth, 0) * var(--jp-indent));
+  background-image: repeating-linear-gradient(
+    to right,
+    var(--jp-guide) 0 1px,
+    transparent 1px var(--jp-indent)
+  );
+  pointer-events: none;
+}
+
 .jp-row:hover {
-  background: var(--jp-bg-hover);
+  --jp-row-bg: var(--jp-bg-hover);
+  background-color: var(--jp-row-bg);
 }
 
 .jp-row-selected,
 .jp-row-selected:hover {
-  background: var(--jp-bg-selected);
+  --jp-row-bg: var(--jp-bg-selected);
+  background-color: var(--jp-row-bg);
 }
 
 .jp-row-streaming {
@@ -457,12 +477,15 @@
 /* Hover Row Quick Actions */
 .jp-row-actions {
   position: sticky;
-  right: 8px;
+  right: 0;
+  z-index: 1;
   margin-left: auto;
-  padding-left: 12px;
+  padding: 0 8px 0 24px;
+  height: 100%;
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  background: linear-gradient(90deg, transparent, var(--jp-row-bg) 18px);
   opacity: 0;
   pointer-events: none;
   transition: opacity 100ms ease;

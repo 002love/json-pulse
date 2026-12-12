@@ -6,6 +6,7 @@ import {
   type ArrayNode,
   type ObjectNode,
 } from '../src/core/index.js';
+import { isValidJsonNumber } from '../src/core/streaming-parser.js';
 
 describe('StreamingJsonParser', () => {
   it('handles empty and whitespace-only inputs', () => {
@@ -199,5 +200,59 @@ describe('StreamingJsonParser', () => {
     expect(obj.entries[1]?.node.path).toBe('$["content-type"]');
     expect(obj.entries[2]?.node.path).toBe('$["a.b"]');
     expect((obj.entries[2]?.node as ArrayNode).items[0]?.path).toBe('$["a.b"][0]');
+  });
+
+  it('validates RFC 8259 numbers strictly via charCode validator and repairs invalid numbers', () => {
+    const validCases: Array<[string, number]> = [
+      ['0', 0],
+      ['-0', -0],
+      ['42', 42],
+      ['-99', -99],
+      ['0.5', 0.5],
+      ['-0.125', -0.125],
+      ['1e+5', 1e5],
+      ['1E-5', 1e-5],
+      ['1.2e-3', 1.2e-3],
+      ['1e0', 1],
+      ['1e00', 1],
+    ];
+
+    for (const [raw, expected] of validCases) {
+      expect(isValidJsonNumber(raw)).toBe(true);
+
+      // Delimited inside array (fast path)
+      const delimited = parseStreamingJson(`[${raw}]`);
+      expect(delimited.status).toBe('complete');
+      expect(toValue(delimited.root)).toEqual([expected]);
+
+      // Chunk-split across boundary (consumeNumberToken path)
+      const chunked = new StreamingJsonParser();
+      chunked.append(`[${raw.slice(0, 1)}`);
+      const chunkRes = chunked.append(`${raw.slice(1)}]`);
+      expect(chunkRes.status).toBe('complete');
+      expect(toValue(chunkRes.root)).toEqual([expected]);
+
+      // Top-level finalized via finish()
+      const finalized = parseStreamingJson(raw, { isStreaming: false });
+      expect(finalized.status).toBe('complete');
+      expect(toValue(finalized.root)).toBe(expected);
+    }
+
+    const invalidCases = ['01', '-01', '00', '1.', '1..2', '1.2.3', '1e', '1e+', '1e-', '1e+5e2', '-'];
+    for (const raw of invalidCases) {
+      expect(isValidJsonNumber(raw)).toBe(false);
+
+      // Delimited inside array -> repaired without crashing
+      const delimited = parseStreamingJson(`[${raw}]`);
+      expect(delimited.status).toBe('repaired');
+
+      // Standalone finalized via finish() -> repaired without crashing
+      const finalized = parseStreamingJson(raw, { isStreaming: false });
+      expect(finalized.status).toBe('repaired');
+    }
+
+    // Specific value checks for common repaired numbers
+    expect(toValue(parseStreamingJson('{"a": 01}').root)).toEqual({ a: 1 });
+    expect(toValue(parseStreamingJson('{"a": 1..2}').root)).toEqual({ a: 1 });
   });
 });

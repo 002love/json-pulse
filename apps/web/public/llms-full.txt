@@ -1,0 +1,279 @@
+# json-pulse — Complete Reference (`llms-full.txt`)
+
+`json-pulse` is a zero-dependency, DevTools-grade streaming JSON inspector for React 19 (and React 18+), built as a modern drop-in replacement for `react-json-view`.
+
+- Full UI + Core (`json-pulse`): **10.75 KB gzip**, 0 runtime dependencies.
+- Headless Core (`json-pulse/core`): **5.90 KB gzip**, 0 React dependencies (works in Node, RSC, Workers).
+- Stylesheet (`json-pulse/styles.css`): **2.70 KB gzip**, inherits Tailwind / shadcn CSS variables and `.dark`.
+- Verified in CI with byte-by-byte fuzzing over real LLM/MCP payloads and a 108,004-node benchmark.
+
+---
+
+## Installation
+
+```bash
+npm install json-pulse
+# or
+pnpm add json-pulse
+# or via shadcn/ui registry (installs json-pulse npm dependency + thin wrapper)
+npx shadcn@latest add https://json-pulse.dentry.rocks/r/json-pulse.json
+```
+
+---
+
+## Package Exports
+
+1. `json-pulse` — React UI (`JsonInspector`, `JsonInspectorProps`, `InspectorStats`, `InspectorTheme`) plus all `json-pulse/core` exports. `"use client"` is scoped only to this entry.
+2. `json-pulse/core` — Headless incremental streaming JSON parser, structural diff engine, flat-tree virtualizer helper, full-tree search, value conversion, and inline preview helpers.
+3. `json-pulse/styles.css` — Zero-dep DevTools stylesheet using `--jp-*` CSS custom properties with automatic fallback to shadcn tokens (`--background`, `--foreground`, `--muted`, `--muted-foreground`, `--accent`, `--border`).
+
+---
+
+## `<JsonInspector />` Props Reference
+
+```ts
+export type InspectorTheme = 'auto' | 'light' | 'dark';
+
+export interface InspectorStats {
+  readonly totalNodes: number;
+  readonly visibleRows: number;
+  readonly renderedRows: number;
+  readonly status: 'empty' | 'streaming' | 'complete' | 'repaired';
+}
+
+export interface JsonInspectorProps {
+  /** Standard JavaScript value (object, array, or primitive) to inspect. */
+  value?: unknown;
+  /** Raw complete or partial/streaming JSON string parsed incrementally. */
+  partial?: string;
+  /** Initial auto-expansion depth (0 = collapsed root, Infinity = all). Default: 2 */
+  expandDepth?: number;
+  /** Highlight added keys (green) and mutated values (amber). Default: true */
+  highlightChanges?: boolean;
+  /** Diff flash duration in milliseconds. Default: 900 */
+  flashDurationMs?: number;
+  /** Enable built-in zero-dependency row virtualization. Default: true */
+  virtualized?: boolean;
+  /** Fixed row height in pixels for O(1) virtualization. Default: 24 */
+  rowHeight?: number;
+  /** Extra rows rendered above and below viewport. Default: 10 */
+  overscan?: number;
+  /** Viewport height when virtualized (px or CSS string). Default: 420 */
+  height?: number | string;
+  /** Enable `/` and Cmd/Ctrl+F full-tree search bar and Filter mode. Default: true */
+  searchable?: boolean;
+  /** Show compact header toolbar (status pill, node count, controls). Default: true */
+  showToolbar?: boolean;
+  /** 'auto' inherits CSS vars / `.dark`, or force 'light' / 'dark'. Default: 'auto' */
+  theme?: InspectorTheme;
+  /** Auto-scroll viewport to follow the active streaming node. Default: false */
+  followStream?: boolean;
+  /** Max characters in collapsed container inline previews. Default: 64 */
+  maxPreviewChars?: number;
+  /** Custom value renderer escape hatch; return undefined for default rendering. */
+  renderValue?: (node: JsonNode, row: FlatRow) => ReactNode;
+  /** Fired when a node value is copied (`c` key or hover button). */
+  onCopyValue?: (value: unknown, path: string) => void;
+  /** Fired when a node JSONPath is copied (`p` key or hover button). */
+  onCopyPath?: (path: string) => void;
+  /** Fired when row selection changes. */
+  onSelect?: (path: string | null, node: JsonNode | null) => void;
+  /** Fired when tree or virtualization stats update. */
+  onStatsChange?: (stats: InspectorStats) => void;
+  'aria-label'?: string;
+  className?: string;
+  style?: CSSProperties;
+  /** React 19 native ref to root container div. */
+  ref?: Ref<HTMLDivElement>;
+}
+```
+
+---
+
+## Recipes
+
+### 1. Basic Usage (Drop-in replacement for `react-json-view`)
+
+```tsx
+import { JsonInspector } from 'json-pulse';
+import 'json-pulse/styles.css';
+
+export function PayloadViewer({ payload }: { payload: unknown }) {
+  return (
+    <JsonInspector
+      value={payload}
+      expandDepth={2}
+      highlightChanges
+      virtualized
+      searchable
+      height={420}
+      onCopyPath={(path) => console.log('Copied JSONPath:', path)}
+    />
+  );
+}
+```
+
+### 2. Streaming LLM Tool Calls / SSE / Markdown Fences
+
+`partial` accepts any arbitrary prefix of JSON (including unclosed strings, escape sequences, numbers, objects, arrays, and streamed ```` ```json ```` code fences). It never throws and converges 100% to `JSON.parse`.
+
+```tsx
+import { JsonInspector } from 'json-pulse';
+import 'json-pulse/styles.css';
+
+export function ToolCallStream({ rawStreamChunk }: { rawStreamChunk: string }) {
+  return (
+    <JsonInspector
+      partial={rawStreamChunk}
+      expandDepth={3}
+      highlightChanges
+      followStream
+      height={420}
+    />
+  );
+}
+```
+
+### 3. Vercel AI SDK (`useObject` / `streamText`)
+
+Pass `object` via `value={object}` for structured streaming diffs, or pass raw streamed text chunks via `partial={rawText}`:
+
+```tsx
+import { JsonInspector } from 'json-pulse';
+import 'json-pulse/styles.css';
+
+export function StructuredOutputInspector({ object }: { object: unknown }) {
+  return (
+    <JsonInspector
+      value={object}
+      expandDepth={3}
+      highlightChanges
+      flashDurationMs={1000}
+      height={440}
+    />
+  );
+}
+```
+
+### 4. MCP Inspector with Custom Value Decorator
+
+```tsx
+import { JsonInspector } from 'json-pulse';
+import 'json-pulse/styles.css';
+
+export function McpTrace({ trace }: { trace: unknown }) {
+  return (
+    <JsonInspector
+      value={trace}
+      expandDepth={3}
+      highlightChanges
+      searchable
+      renderValue={(node) => {
+        if (node.kind === 'number' && node.path.endsWith('Ms')) {
+          return <span className="jp-val-number">{node.value} ms</span>;
+        }
+        return undefined;
+      }}
+    />
+  );
+}
+```
+
+### 5. Headless Core (`json-pulse/core`)
+
+```ts
+import {
+  StreamingJsonParser,
+  parseStreamingJson,
+  computeDiff,
+  createInitialExpandedPaths,
+  collectAllExpandablePaths,
+  flattenTree,
+  searchTree,
+  fromValue,
+  toValue,
+} from 'json-pulse/core';
+
+const parser = new StreamingJsonParser();
+const snap1 = parser.update('{"tool": "search_docs", "query": "React 19');
+const snap2 = parser.update('{"tool": "search_docs", "query": "React 19 streaming", "limit": 5}');
+
+const jsValue = toValue(snap2.root);
+// { tool: 'search_docs', query: 'React 19 streaming', limit: 5 }
+
+const diff = computeDiff(snap1.root, snap2.root, 1);
+// Map { '$.limit' => { kind: 'added', generation: 1 } }
+
+const expanded = createInitialExpandedPaths(snap2.root, 2);
+const { rows, indexByPath, totalNodes } = flattenTree(snap2.root, expanded);
+const { matches, matchedBranchPaths } = searchTree(snap2.root, 'streaming');
+```
+
+### 6. shadcn/ui Integration & CSS Custom Properties
+
+Install via `npx shadcn@latest add https://json-pulse.dentry.rocks/r/json-pulse.json` or customize any `--jp-*` token:
+
+```css
+.jp-root {
+  --jp-bg: var(--background);
+  --jp-bg-subtle: var(--muted);
+  --jp-bg-hover: var(--muted);
+  --jp-bg-selected: var(--accent);
+  --jp-fg: var(--foreground);
+  --jp-fg-muted: var(--muted-foreground);
+  --jp-border: var(--border);
+  --jp-key: #6d28d9;
+  --jp-string: #15803d;
+  --jp-number: #1d4ed8;
+  --jp-boolean: #b45309;
+  --jp-flash-added: rgba(34, 197, 94, 0.26);
+  --jp-flash-updated: rgba(245, 158, 11, 0.34);
+  --jp-streaming-accent: #2563eb;
+  --jp-font-size: 13px;
+  --jp-row-height: 24px;
+  --jp-radius: 8px;
+}
+```
+
+---
+
+## Keyboard Shortcuts
+
+- `↑` / `↓` — Move selection up / down
+- `→` — Expand collapsed node, or move to first child
+- `←` — Collapse expanded node, or jump to parent
+- `Home` / `End` — Jump to first / last visible row
+- `/` or `Cmd+F` / `Ctrl+F` — Open full-tree search bar
+- `Enter` / `Shift+Enter` — Next / previous match (auto-expands collapsed ancestors)
+- `c` — Copy selected node value
+- `p` — Copy selected node JSONPath (e.g. `$.steps[1].query`)
+- `Esc` — Close long-string popover or search bar
+
+---
+
+## Built-in Value Decorators
+
+- Clickable URLs (`http://`, `https://`)
+- CSS color swatches (`#hex`, `rgb()`, `rgba()`, `hsl()`, `oklch()`)
+- ISO-8601 date tooltips with localized timestamp preview
+- Long / multiline string inspect popover
+- Compact inline previews for collapsed containers (`{ id: "evt_0", type: "tool_call", ... +3 }`)
+
+---
+
+## Benchmarks (CI Verified)
+
+- Dataset: 108,004 nodes (12,000 nested objects, 1.46 MB JSON)
+- Rendered DOM rows when virtualized: ~30–40 rows regardless of 108k tree size
+- Full-tree search across 108k nodes: ~30 ms
+- Incremental 250-chunk streaming parse + diff: ~11 ms
+
+---
+
+## Links
+
+- Demo: https://json-pulse.dentry.rocks/
+- Registry: https://json-pulse.dentry.rocks/r/json-pulse.json
+- GitHub: https://github.com/002love/json-pulse
+- npm: https://www.npmjs.com/package/json-pulse
+- Author: https://dentry.rocks (MIT License)
