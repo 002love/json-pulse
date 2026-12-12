@@ -2,10 +2,22 @@ name: Release
 
 on:
   push:
+    branches:
+      - main
     tags:
       - 'v*'
   workflow_dispatch:
     inputs:
+      bump:
+        description: 'Version bump when current version is already published'
+        type: choice
+        default: auto
+        options:
+          - auto
+          - patch
+          - minor
+          - major
+          - none
       dry_run:
         description: 'Run verification and npm pack without publishing'
         type: boolean
@@ -15,13 +27,23 @@ permissions:
   contents: write
   id-token: write
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
   publish:
     name: Verify & Publish json-pulse to npm
     runs-on: ubuntu-latest
+    if: >-
+      github.event_name != 'push' ||
+      startsWith(github.ref, 'refs/tags/v') ||
+      !startsWith(github.event.head_commit.message, 'chore(release):')
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -32,46 +54,140 @@ jobs:
           node-version: 24
           cache: pnpm
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Verify package version matches git tag
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Determine release version
+        id: release
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_BUMP: ${{ inputs.bump }}
         run: |
-          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          set -euo pipefail
           PKG_VERSION="$(node -p "require('./packages/json-pulse/package.json').version")"
-          echo "Tag version: $TAG_VERSION | Package version: $PKG_VERSION"
-          if [ "$TAG_VERSION" != "$PKG_VERSION" ]; then
-            echo "Mismatch between git tag ($TAG_VERSION) and packages/json-pulse/package.json ($PKG_VERSION)"
-            exit 1
+
+          if [[ "$REF" == refs/tags/v* ]]; then
+            TAG_VERSION="${REF_NAME#v}"
+            echo "Tag version: $TAG_VERSION | Package version: $PKG_VERSION"
+            if [ "$TAG_VERSION" != "$PKG_VERSION" ]; then
+              echo "Mismatch between git tag ($TAG_VERSION) and packages/json-pulse/package.json ($PKG_VERSION)"
+              exit 1
+            fi
+            echo "should_publish=true" >> "$GITHUB_OUTPUT"
+            echo "version=$PKG_VERSION" >> "$GITHUB_OUTPUT"
+            echo "did_bump=false" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
 
+          PUBLISHED="$(npm view "json-pulse@${PKG_VERSION}" version 2>/dev/null || true)"
+          if [ -z "$PUBLISHED" ]; then
+            echo "Package version $PKG_VERSION is not yet published on npm — publishing as-is."
+            echo "should_publish=true" >> "$GITHUB_OUTPUT"
+            echo "version=$PKG_VERSION" >> "$GITHUB_OUTPUT"
+            echo "did_bump=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          LAST_TAG="$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)"
+          if [ -n "$LAST_TAG" ]; then
+            CHANGED_FILES="$(git diff --name-only "${LAST_TAG}..HEAD" -- packages/json-pulse)"
+            COMMIT_LOG="$(git log "${LAST_TAG}..HEAD" --format='%s%n%b' -- packages/json-pulse)"
+          else
+            CHANGED_FILES="$(git ls-files packages/json-pulse)"
+            COMMIT_LOG="$(git log --format='%s%n%b' -- packages/json-pulse)"
+          fi
+
+          BUMP="${INPUT_BUMP:-auto}"
+          if [ "$EVENT_NAME" = "push" ] && [ -z "$CHANGED_FILES" ]; then
+            echo "No changes in packages/json-pulse since ${LAST_TAG:-beginning} and $PKG_VERSION is already on npm. Skipping release."
+            echo "should_publish=false" >> "$GITHUB_OUTPUT"
+            echo "version=$PKG_VERSION" >> "$GITHUB_OUTPUT"
+            echo "did_bump=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ "$BUMP" = "none" ]; then
+            echo "Bump set to 'none' and $PKG_VERSION is already on npm. Skipping release."
+            echo "should_publish=false" >> "$GITHUB_OUTPUT"
+            echo "version=$PKG_VERSION" >> "$GITHUB_OUTPUT"
+            echo "did_bump=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ "$BUMP" = "auto" ]; then
+            if printf '%s\n' "$COMMIT_LOG" | grep -Eq '(^BREAKING CHANGE:|^[a-z]+(\([^)]+\))?!:)'; then
+              BUMP="major"
+            elif printf '%s\n' "$COMMIT_LOG" | grep -Eq '^feat(\([^)]+\))?:'; then
+              BUMP="minor"
+            else
+              BUMP="patch"
+            fi
+          fi
+
+          echo "Auto-bumping packages/json-pulse from $PKG_VERSION ($BUMP)..."
+          (cd packages/json-pulse && npm version "$BUMP" --no-git-tag-version)
+          NEW_VERSION="$(node -p "require('./packages/json-pulse/package.json').version")"
+          echo "Next release version: $NEW_VERSION"
+
+          echo "should_publish=true" >> "$GITHUB_OUTPUT"
+          echo "version=$NEW_VERSION" >> "$GITHUB_OUTPUT"
+          echo "did_bump=true" >> "$GITHUB_OUTPUT"
+
+      - name: Install dependencies
+        if: steps.release.outputs.should_publish == 'true'
+        run: pnpm install --frozen-lockfile
+
       - name: Typecheck
+        if: steps.release.outputs.should_publish == 'true'
         run: pnpm typecheck
 
       - name: Test
+        if: steps.release.outputs.should_publish == 'true'
         run: pnpm test
 
       - name: Build
+        if: steps.release.outputs.should_publish == 'true'
         run: pnpm build
 
       - name: Check bundle size
+        if: steps.release.outputs.should_publish == 'true'
         run: pnpm size
 
       - name: Dry-run pack check
-        if: github.event_name == 'workflow_dispatch' && inputs.dry_run == true
+        if: steps.release.outputs.should_publish == 'true' && github.event_name == 'workflow_dispatch' && inputs.dry_run == true
         working-directory: packages/json-pulse
         run: npm pack --dry-run
 
       - name: Publish to npm via OIDC Trusted Publishing
-        if: github.event_name != 'workflow_dispatch' || inputs.dry_run == false
+        if: steps.release.outputs.should_publish == 'true' && (github.event_name != 'workflow_dispatch' || inputs.dry_run == false)
         working-directory: packages/json-pulse
         run: |
           npm --version
           npm publish --provenance --access public
 
-      - name: Create GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Commit bumped version, tag & create GitHub Release
+        if: steps.release.outputs.should_publish == 'true' && (github.event_name != 'workflow_dispatch' || inputs.dry_run == false)
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${GITHUB_REF_NAME}" --generate-notes --title "${GITHUB_REF_NAME}"
+          VERSION: ${{ steps.release.outputs.version }}
+          DID_BUMP: ${{ steps.release.outputs.did_bump }}
+        run: |
+          set -euo pipefail
+          TAG="v${VERSION}"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if [ "$DID_BUMP" = "true" ]; then
+            git add packages/json-pulse/package.json
+            git commit -m "chore(release): ${TAG} [skip ci]"
+            git push origin HEAD:main
+          fi
+
+          if ! git rev-parse "$TAG" >/dev/null 2>&1; then
+            git tag "$TAG"
+            git push origin "$TAG"
+          fi
+
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --generate-notes --title "$TAG"
+          fi
