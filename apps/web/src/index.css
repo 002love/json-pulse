@@ -24,7 +24,6 @@
   --foreground: var(--fg);
   --muted: var(--bg-subtle);
   --muted-foreground: var(--fg-muted);
-  --accent-surface: #f0f0f0;
 
   /* 4-step typography scale */
   --t-sm: 13px;
@@ -54,7 +53,6 @@
   --foreground: var(--fg);
   --muted: var(--bg-subtle);
   --muted-foreground: var(--fg-muted);
-  --accent-surface: #171717;
 }
 
 @layer base {
@@ -96,7 +94,34 @@
 }
 
 /* ============================================================================
-   Quiet, High-Contrast JsonInspector Integration
+   View Transitions Circular Theme Reveal
+   ============================================================================ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Hide scrollbars cleanly where horizontal touch-scroll is allowed on mobile */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ============================================================================
+   Quiet, High-Contrast JsonInspector Integration + Clean Scrollbars
    ============================================================================ */
 .jp-demo-inspector.jp-root {
   border: none;
@@ -110,9 +135,9 @@
   --jp-fg-muted: var(--fg-muted);
   --jp-border: var(--border);
   --jp-key: var(--fg);
-  --jp-string: #0f766e;
-  --jp-number: #0070f3;
-  --jp-boolean: #9a6700;
+  --jp-string: #297a3a;
+  --jp-number: #a35200;
+  --jp-boolean: #c41562;
   --jp-null: var(--fg-faint);
   --jp-punctuation: var(--fg-faint);
   --jp-url: var(--accent);
@@ -128,36 +153,91 @@
   --jp-bg-hover: rgba(255, 255, 255, 0.045);
   --jp-bg-selected: rgba(50, 145, 255, 0.14);
   --jp-key: #ededed;
-  --jp-string: #7dd3fc;
-  --jp-number: #a5b4fc;
-  --jp-boolean: #d4d4d8;
+  --jp-string: #62c073;
+  --jp-number: #f5a524;
+  --jp-boolean: #ff4d8d;
 }
 
-.jp-demo-inspector .jp-viewport {
+/* Sleek 6px overlay-style scrollbars (no legacy ▲▼ arrow buttons on Linux/Win) */
+.jp-demo-inspector .jp-viewport,
+.jp-clean-scroll {
   scrollbar-width: thin;
-  scrollbar-color: var(--border-strong) transparent;
+  scrollbar-color: var(--border) transparent;
 }
 
-/* Quiet monochrome-leaning syntax highlighting (max 3 restrained tones) */
+.jp-demo-inspector .jp-viewport::-webkit-scrollbar,
+.jp-clean-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.jp-demo-inspector .jp-viewport::-webkit-scrollbar-track,
+.jp-clean-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.jp-demo-inspector .jp-viewport::-webkit-scrollbar-thumb,
+.jp-clean-scroll::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+
+.jp-demo-inspector .jp-viewport::-webkit-scrollbar-thumb:hover,
+.jp-clean-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
+
+.jp-demo-inspector .jp-viewport::-webkit-scrollbar-button,
+.jp-clean-scroll::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.jp-demo-inspector .jp-viewport::-webkit-scrollbar-corner,
+.jp-clean-scroll::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* ============================================================================
+   High-Contrast Geist Syntax Highlighting (all ≥4.5:1 AA on #0a0a0a / #fafafa)
+   ============================================================================ */
 .tok-kw {
-  color: var(--fg);
-  font-weight: 500;
+  color: #c41562;
 }
 .tok-str {
-  color: #0f766e;
+  color: #297a3a;
+}
+.tok-tag {
+  color: #0068d6;
+}
+.tok-prop {
+  color: #7c3aed;
 }
 .tok-num {
-  color: #0070f3;
+  color: #a35200;
 }
 .tok-com {
-  color: var(--fg-faint);
+  color: #6b6b6b;
 }
 
+.dark .tok-kw {
+  color: #ff4d8d;
+}
 .dark .tok-str {
-  color: #7dd3fc;
+  color: #62c073;
+}
+.dark .tok-tag {
+  color: #52a8ff;
+}
+.dark .tok-prop {
+  color: #a78bfa;
 }
 .dark .tok-num {
-  color: #a5b4fc;
+  color: #f5a524;
+}
+.dark .tok-com {
+  color: #7d7d7d;
 }
 
 /* Byte timeline scrubber: 2px track, 12px accent thumb */

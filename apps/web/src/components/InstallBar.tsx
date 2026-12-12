@@ -50,7 +50,7 @@ export function InstallBar({ onCopied }: InstallBarProps) {
               {item}
               {active && (
                 <span
-                  className="absolute inset-x-0 bottom-[-1px] h-[1px] bg-[var(--fg)]"
+                  className="absolute inset-x-0 bottom-0 h-[1.5px] bg-[var(--fg)]"
                   aria-hidden="true"
                 />
               )}

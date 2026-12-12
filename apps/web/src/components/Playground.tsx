@@ -217,7 +217,7 @@ export function Playground({ onToast }: PlaygroundProps) {
         {/* Single Header Bar (40px) */}
         <div className="flex items-center justify-between gap-3 h-10 px-3.5 border-b border-[var(--border)] bg-[var(--bg)]">
           <div
-            className="flex items-center gap-4 h-full overflow-x-auto"
+            className="flex items-center gap-5 h-full overflow-x-auto overflow-y-hidden no-scrollbar"
             role="tablist"
             aria-label="Inspector scenarios"
           >
@@ -239,7 +239,7 @@ export function Playground({ onToast }: PlaygroundProps) {
                   {item.label}
                   {active && (
                     <span
-                      className="absolute inset-x-0 bottom-[-1px] h-[1px] bg-[var(--fg)]"
+                      className="absolute inset-x-0 bottom-0 h-[1.5px] bg-[var(--fg)]"
                       aria-hidden="true"
                     />
                   )}
@@ -263,7 +263,7 @@ export function Playground({ onToast }: PlaygroundProps) {
               <pre
                 ref={rawScrollRef}
                 aria-label="Raw incoming JSON stream"
-                className="md:col-span-4 m-0 p-3.5 h-[160px] md:h-[404px] overflow-auto bg-[var(--bg-subtle)] font-mono text-[13px] leading-[1.6] whitespace-pre-wrap break-words"
+                className="md:col-span-4 m-0 p-3.5 h-[160px] md:h-[404px] overflow-auto jp-clean-scroll bg-[var(--bg-subtle)] font-mono text-[13px] leading-[1.6] whitespace-pre-wrap break-words"
               >
                 <span className="text-[var(--fg)]">{streamPrefix}</span>
                 {!isStreamComplete && (
@@ -302,7 +302,7 @@ export function Playground({ onToast }: PlaygroundProps) {
                 spellCheck={false}
                 aria-label="Paste JSON or partial streaming JSON"
                 placeholder='{"tool": "search", "query": "unclosed string'
-                className="md:col-span-4 w-full h-[160px] md:h-[404px] p-3.5 bg-[var(--bg-subtle)] font-mono text-[13px] leading-[1.6] text-[var(--fg)] placeholder:text-[var(--fg-faint)] resize-none focus:outline-none"
+                className="md:col-span-4 w-full h-[160px] md:h-[404px] p-3.5 jp-clean-scroll bg-[var(--bg-subtle)] font-mono text-[13px] leading-[1.6] text-[var(--fg)] placeholder:text-[var(--fg-faint)] resize-none focus:outline-none"
               />
 
               <div className="md:col-span-6 min-w-0">

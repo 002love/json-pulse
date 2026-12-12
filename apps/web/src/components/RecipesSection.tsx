@@ -11,12 +11,12 @@ export function RecipesSection({ onToast }: RecipesSectionProps) {
   const activeRecipe = RECIPES.find((r) => r.id === activeId) ?? RECIPES[0]!;
 
   return (
-    <section id="recipes" className="space-y-6">
+    <section id="recipes" className="max-w-[680px] space-y-6">
       <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-[var(--fg)]">Recipes</h2>
 
-      {/* Text-only underline tabs */}
+      {/* Text-only underline tabs — zero vertical scrollbar */}
       <div
-        className="flex items-center gap-5 border-b border-[var(--border)] overflow-x-auto"
+        className="flex items-center gap-5 border-b border-[var(--border)] overflow-x-auto overflow-y-hidden no-scrollbar"
         role="tablist"
         aria-label="Code recipes"
       >
@@ -36,7 +36,7 @@ export function RecipesSection({ onToast }: RecipesSectionProps) {
               {recipe.label}
               {active && (
                 <span
-                  className="absolute inset-x-0 bottom-[-1px] h-[1px] bg-[var(--fg)]"
+                  className="absolute inset-x-0 bottom-0 h-[1.5px] bg-[var(--fg)]"
                   aria-hidden="true"
                 />
               )}
@@ -45,7 +45,9 @@ export function RecipesSection({ onToast }: RecipesSectionProps) {
         })}
       </div>
 
-      <p className="text-[15px] leading-[1.6] text-[var(--fg-muted)]">{activeRecipe.summary}</p>
+      <p className="max-w-[640px] text-[15px] leading-[1.6] text-[var(--fg-muted)]">
+        {activeRecipe.summary}
+      </p>
 
       <CodeBlock code={activeRecipe.code} onCopied={onToast} />
 
@@ -54,7 +56,7 @@ export function RecipesSection({ onToast }: RecipesSectionProps) {
         <h3 className="text-[15px] font-semibold text-[var(--fg)]">
           Migrating from react-json-view
         </h3>
-        <pre className="m-0 p-4 rounded-[8px] border border-[var(--border)] bg-[var(--bg-subtle)] overflow-x-auto font-mono text-[13px] leading-[1.65]">
+        <pre className="m-0 p-4 rounded-[8px] border border-[var(--border)] bg-[var(--bg-subtle)] overflow-x-auto jp-clean-scroll font-mono text-[13px] leading-[1.65]">
           <code>
             {MIGRATION_DIFF.map((line, idx) => (
               <div
