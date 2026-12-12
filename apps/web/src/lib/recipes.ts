@@ -1,4 +1,4 @@
-import { REGISTRY_URL } from './constants';
+import { BENCHMARKS_URL, REGISTRY_URL } from './constants';
 
 export interface RecipeItem {
   id: string;
@@ -11,7 +11,8 @@ export const RECIPES: readonly RecipeItem[] = [
   {
     id: 'quickstart',
     label: 'Quick start',
-    summary: 'Inspect any JS value with virtualization, keyboard navigation, and search enabled by default.',
+    summary:
+      'Inspect any JS value with virtualization, keyboard navigation, and search enabled by default.',
     code: `import { JsonInspector } from 'json-pulse';
 import 'json-pulse/styles.css';
 
@@ -28,7 +29,8 @@ export function PayloadViewer({ data }: { data: unknown }) {
   {
     id: 'ai-sdk',
     label: 'AI SDK stream',
-    summary: 'Pass raw unclosed chunks from SSE or Vercel AI SDK. Code fences and incomplete tokens repair live.',
+    summary:
+      'Pass raw unclosed chunks from SSE or Vercel AI SDK. Code fences and incomplete tokens repair live.',
     code: `import { JsonInspector } from 'json-pulse';
 import 'json-pulse/styles.css';
 
@@ -67,7 +69,8 @@ export function McpTrace({ trace }: { trace: unknown }) {
   {
     id: 'headless',
     label: 'Headless core',
-    summary: 'Use json-pulse/core (6.3 KB gzip, zero React deps) in Node, Workers, RSC, or custom UIs.',
+    summary:
+      'Use json-pulse/core (6.3 KB gzip, zero React deps) in Node, Workers, RSC, or custom UIs.',
     code: `import {
   StreamingJsonParser,
   computeDiff,
@@ -117,59 +120,75 @@ export const MIGRATION_DIFF = [
   { sign: '+', text: '<JsonInspector value={data} />' },
 ] as const;
 
-export interface FeatureComparisonRow {
-  feature: string;
-  pulse: string;
-  rjv: string;
-  uiw: string;
-  lite: string;
+export interface ComparisonCell {
+  main: string;
+  sub?: string;
+  strong?: boolean;
+  muted?: boolean;
+}
+
+export interface ComparisonMetricRow {
+  metric: string;
+  pulse: ComparisonCell;
+  lite: ComparisonCell;
+  uiw: ComparisonCell;
+  rjv: ComparisonCell;
 }
 
 /**
- * Verified directly via `npm view` (react-json-view@1.21.3,
- * @uiw/react-json-view@2.0.0-alpha.46, react-json-view-lite@2.5.0, json-pulse).
+ * Verified from isolated reproducible suite (`docs/benchmarks.md`, Node v26, React 19.3.1)
+ * and live `npm view` metadata.
  */
-export const COMPARISON_FEATURE_ROWS: readonly FeatureComparisonRow[] = [
+export const COMPARISON_ROWS: readonly ComparisonMetricRow[] = [
   {
-    feature: 'Partial / unclosed JSON stream',
-    pulse: '✓',
-    rjv: '—',
-    uiw: '—',
-    lite: '—',
+    metric: '100k nodes render',
+    pulse: { main: '112 ms', strong: true },
+    lite: { main: '1,973 ms', sub: '17.6× slower' },
+    uiw: { main: '6,159 ms', sub: '54.8× slower' },
+    rjv: { main: '—', muted: true },
   },
   {
-    feature: 'Virtualized 100k+ nodes',
-    pulse: '✓',
-    rjv: '—',
-    uiw: '—',
-    lite: '—',
+    metric: 'DOM nodes at 100k',
+    pulse: { main: '332', strong: true },
+    lite: { main: '433,333', sub: '1,305× more' },
+    uiw: { main: '1,022,221', sub: '3,079× more' },
+    rjv: { main: '—', muted: true },
   },
   {
-    feature: 'Live diff highlights',
-    pulse: '✓',
-    rjv: '—',
-    uiw: '—',
-    lite: '—',
+    metric: 'React 18 / 19',
+    pulse: { main: '✓', strong: true },
+    lite: { main: '✓' },
+    uiw: { main: '✓' },
+    rjv: { main: '✗ peer deps', muted: true },
   },
   {
-    feature: 'Inline value editing',
-    pulse: '—',
-    rjv: '✓',
-    uiw: '✓',
-    lite: '—',
+    metric: 'Partial JSON stream',
+    pulse: { main: '✓', strong: true },
+    lite: { main: '—', muted: true },
+    uiw: { main: '—', muted: true },
+    rjv: { main: '—', muted: true },
   },
   {
-    feature: 'Peer React',
-    pulse: '≥18',
-    rjv: '≤17',
-    uiw: '≥18',
-    lite: '≥18',
+    metric: 'Live diff highlights',
+    pulse: { main: '✓', strong: true },
+    lite: { main: '—', muted: true },
+    uiw: { main: '—', muted: true },
+    rjv: { main: '—', muted: true },
   },
   {
-    feature: 'Direct dependencies',
-    pulse: '0',
-    rjv: '4',
-    uiw: '0',
-    lite: '0',
+    metric: 'Direct dependencies',
+    pulse: { main: '0', strong: true },
+    lite: { main: '0' },
+    uiw: { main: '0' },
+    rjv: { main: '4' },
+  },
+  {
+    metric: 'Inline value editing',
+    pulse: { main: '—', muted: true },
+    lite: { main: '—', muted: true },
+    uiw: { main: '✓' },
+    rjv: { main: '✓' },
   },
 ];
+
+export const BENCHMARK_REPORT_URL = BENCHMARKS_URL;
