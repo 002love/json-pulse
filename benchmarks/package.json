@@ -1,0 +1,22 @@
+{
+  "name": "json-pulse-benchmarks",
+  "private": true,
+  "type": "module",
+  "description": "Isolated reproducible benchmark suite comparing json-pulse against real npm competitors.",
+  "scripts": {
+    "bench": "NODE_ENV=production node run.mjs"
+  },
+  "dependencies": {
+    "@uiw/react-json-view": "2.0.0-alpha.46",
+    "jsonrepair": "3.15.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-json-view-lite": "2.5.0"
+  },
+  "devDependencies": {
+    "@rollup/plugin-commonjs": "^29.0.0",
+    "@rollup/plugin-node-resolve": "^16.0.1",
+    "rollup": "^4.40.0",
+    "terser": "^5.39.0"
+  }
+}
