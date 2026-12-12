@@ -1,6 +1,6 @@
 {
   "name": "json-pulse",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "DevTools-grade streaming JSON inspector for React 19. Streams incomplete JSON live, flashes diffs like Chrome DevTools, virtualizes 100k+ nodes with zero runtime dependencies.",
   "license": "MIT",
   "homepage": "https://github.com/002love/json-pulse#readme",
