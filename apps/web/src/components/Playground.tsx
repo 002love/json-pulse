@@ -10,7 +10,7 @@ import {
   type LiveFeedState,
   type StressPayload,
 } from '../lib/demo-data';
-import { PauseIcon, PlayIcon } from './Icons';
+import { PauseIcon, PlayIcon, ReplayIcon } from './Icons';
 
 export type ScenarioId = 'stream' | 'stress' | 'diff' | 'paste';
 
@@ -42,7 +42,6 @@ export function Playground({ onToast }: PlaygroundProps) {
     renderedRows: 0,
     status: 'empty',
   });
-  const [showMobileKeys, setShowMobileKeys] = useState(false);
 
   const reducedMotion = useMemo(() => prefersReducedMotion(), []);
   const inspectorContainerRef = useRef<HTMLDivElement | null>(null);
@@ -92,15 +91,19 @@ export function Playground({ onToast }: PlaygroundProps) {
     el.scrollTop = targetTop;
   }, [scenario, streamCursor]);
 
+  const handleReplayStream = useCallback(() => {
+    setStreamRunId((n) => n + 1);
+    setStreamCursor(12);
+    setStreamRunning(true);
+  }, []);
+
   const handleToggleStream = useCallback(() => {
     if (isStreamComplete) {
-      setStreamRunId((n) => n + 1);
-      setStreamCursor(12);
-      setStreamRunning(true);
+      handleReplayStream();
       return;
     }
     setStreamRunning((r) => !r);
-  }, [isStreamComplete]);
+  }, [isStreamComplete, handleReplayStream]);
 
   const handleScrub = useCallback((nextByte: number) => {
     setStreamRunning(false);
@@ -359,7 +362,7 @@ export function Playground({ onToast }: PlaygroundProps) {
           )}
         </div>
 
-        {/* Single Footer Line (36px): Scenario Controls Left + Keyboard Hints Right */}
+        {/* Single Footer Line (36px): Scenario Controls */}
         <div className="flex items-center justify-between gap-4 h-9 px-3.5 border-t border-[var(--border)] bg-[var(--bg)]">
           {/* Scenario-specific controls */}
           <div className="flex items-center gap-3 flex-1 min-w-0">
@@ -375,10 +378,19 @@ export function Playground({ onToast }: PlaygroundProps) {
                         ? 'Replay stream'
                         : 'Resume stream'
                   }
+                  title={
+                    streamRunning && !isStreamComplete
+                      ? 'Pause stream'
+                      : isStreamComplete
+                        ? 'Replay stream'
+                        : 'Resume stream'
+                  }
                   className="inline-flex items-center justify-center w-6 h-6 rounded-[6px] text-[var(--fg)] hover:bg-[var(--bg-subtle)] transition-colors duration-150 cursor-pointer shrink-0"
                 >
                   {streamRunning && !isStreamComplete ? (
                     <PauseIcon className="w-3.5 h-3.5" />
+                  ) : isStreamComplete ? (
+                    <ReplayIcon className="w-3.5 h-3.5" />
                   ) : (
                     <PlayIcon className="w-3.5 h-3.5" />
                   )}
@@ -489,33 +501,7 @@ export function Playground({ onToast }: PlaygroundProps) {
               </>
             )}
           </div>
-
-          {/* Keyboard hints right */}
-          <div className="shrink-0">
-            <span
-              className="hidden md:inline font-mono text-[13px] text-[var(--fg-faint)] tracking-[0.04em]"
-              title="Arrow keys navigate and fold, / searches, c copies value, p copies JSONPath, Esc clears"
-            >
-              ↑↓←→ / c p esc
-            </span>
-            <button
-              type="button"
-              onClick={() => setShowMobileKeys((v) => !v)}
-              aria-expanded={showMobileKeys}
-              aria-label="Toggle keyboard shortcuts"
-              className="md:hidden inline-flex items-center justify-center w-6 h-6 rounded-[6px] font-mono text-[13px] text-[var(--fg-muted)] hover:text-[var(--fg)] cursor-pointer"
-            >
-              ?
-            </button>
-          </div>
         </div>
-
-        {/* Mobile keyboard shortcuts disclosure */}
-        {showMobileKeys && (
-          <div className="md:hidden px-3.5 py-2 border-t border-[var(--border)] bg-[var(--bg-subtle)] font-mono text-[13px] text-[var(--fg-muted)]">
-            ↑↓ navigate · ←→ fold · / search · c copy value · p copy path · esc clear
-          </div>
-        )}
       </div>
     </section>
   );

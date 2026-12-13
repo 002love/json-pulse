@@ -81,3 +81,62 @@ export function PauseIcon(props: IconProps) {
     </svg>
   );
 }
+
+export function ReplayIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" {...props}>
+      <path
+        d="M3.25 8a4.75 4.75 0 1 0 1.25-3.22L3 6.25"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M3 3.25v3h3"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function CrossIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" {...props}>
+      <path
+        d="M4.25 4.25 11.75 11.75M11.75 4.25 4.25 11.75"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+export function GitHubIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" {...props}>
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M8 1.5a6.5 6.5 0 0 0-2.055 12.668c.325.06.444-.141.444-.313 0-.154-.006-.563-.009-1.105-1.807.392-2.189-.871-2.189-.871-.295-.751-.722-.951-.722-.951-.59-.403.045-.395.045-.395.652.046.996.67.996.67.58.994 1.522.707 1.893.54.059-.42.227-.707.413-.87-1.443-.164-2.96-.721-2.96-3.211 0-.71.253-1.29.669-1.744-.067-.164-.29-.826.063-1.72 0 0 .546-.175 1.788.666a6.24 6.24 0 0 1 3.254 0c1.242-.841 1.787-.666 1.787-.666.354.894.131 1.556.064 1.72.417.454.668 1.034.668 1.744 0 2.496-1.52 3.045-2.967 3.206.233.201.441.597.441 1.203 0 .869-.008 1.57-.008 1.783 0 .174.117.376.447.312A6.5 6.5 0 0 0 8 1.5Z"
+      />
+    </svg>
+  );
+}
+
+export function StarIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" {...props}>
+      <path
+        d="M8 2.6 9.75 6.15l3.92.57-2.84 2.76.67 3.9L8 11.53l-3.5 1.85.67-3.9-2.84-2.76 3.92-.57L8 2.6Z"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}

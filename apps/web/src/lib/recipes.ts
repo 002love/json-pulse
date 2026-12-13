@@ -121,8 +121,9 @@ export const MIGRATION_DIFF = [
 ] as const;
 
 export interface ComparisonCell {
-  main: string;
+  main?: string;
   sub?: string;
+  icon?: 'check' | 'cross';
   strong?: boolean;
   muted?: boolean;
 }
@@ -136,41 +137,48 @@ export interface ComparisonMetricRow {
 }
 
 /**
- * Verified from isolated reproducible suite (`docs/benchmarks.md`, Node v26, React 19.3.1)
+ * Verified from isolated reproducible suite (`docs/benchmarks.md`, Apple M3, Node v22.22.2, React 19.3.1)
  * and live `npm view` metadata.
  */
 export const COMPARISON_ROWS: readonly ComparisonMetricRow[] = [
   {
+    metric: '300 KB hugeJson (50 runs)',
+    pulse: { main: '4.0 ms', sub: 'p90 5.0 ms', strong: true },
+    lite: { main: '40.7 ms', sub: '10.2× slower' },
+    uiw: { main: '155.9 ms', sub: '39.1× slower' },
+    rjv: { main: '—', muted: true },
+  },
+  {
     metric: '100k nodes render',
-    pulse: { main: '112 ms', strong: true },
-    lite: { main: '1,973 ms', sub: '17.6× slower' },
-    uiw: { main: '6,159 ms', sub: '54.8× slower' },
+    pulse: { main: '28.8 ms', strong: true },
+    lite: { main: '484 ms', sub: '16.8× slower' },
+    uiw: { main: '2,346 ms', sub: '81.5× slower' },
     rjv: { main: '—', muted: true },
   },
   {
     metric: 'DOM nodes at 100k',
-    pulse: { main: '332', strong: true },
-    lite: { main: '433,333', sub: '1,305× more' },
-    uiw: { main: '1,022,221', sub: '3,079× more' },
+    pulse: { main: '333', strong: true },
+    lite: { main: '433,333', sub: '1,301× more' },
+    uiw: { main: '1,022,221', sub: '3,070× more' },
     rjv: { main: '—', muted: true },
   },
   {
     metric: 'React 18 / 19',
-    pulse: { main: '✓', strong: true },
-    lite: { main: '✓' },
-    uiw: { main: '✓' },
-    rjv: { main: '✗ peer deps', muted: true },
+    pulse: { icon: 'check', strong: true },
+    lite: { icon: 'check' },
+    uiw: { icon: 'check' },
+    rjv: { icon: 'cross', main: 'peer deps', muted: true },
   },
   {
     metric: 'Partial JSON stream',
-    pulse: { main: '✓', strong: true },
+    pulse: { icon: 'check', strong: true },
     lite: { main: '—', muted: true },
     uiw: { main: '—', muted: true },
     rjv: { main: '—', muted: true },
   },
   {
     metric: 'Live diff highlights',
-    pulse: { main: '✓', strong: true },
+    pulse: { icon: 'check', strong: true },
     lite: { main: '—', muted: true },
     uiw: { main: '—', muted: true },
     rjv: { main: '—', muted: true },
@@ -186,8 +194,8 @@ export const COMPARISON_ROWS: readonly ComparisonMetricRow[] = [
     metric: 'Inline value editing',
     pulse: { main: '—', muted: true },
     lite: { main: '—', muted: true },
-    uiw: { main: '✓' },
-    rjv: { main: '✓' },
+    uiw: { icon: 'check' },
+    rjv: { icon: 'check' },
   },
 ];
 

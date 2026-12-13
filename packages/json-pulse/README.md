@@ -3,7 +3,7 @@
 [![Socket Badge](https://socket.dev/api/badge/npm/package/json-pulse)](https://socket.dev/npm/package/json-pulse)
 
 **DevTools-grade streaming JSON inspector for React 19.**  
-Streams incomplete JSON live, flashes changes like Chrome DevTools, and virtualizes 100,000+ nodes with **zero runtime dependencies** (`~10.7 KB` gzip).
+Streams incomplete JSON live, flashes changes like Chrome DevTools, and virtualizes 100,000+ nodes with **zero runtime dependencies** (`~11.5 KB` gzip).
 
 A modern, drop-in **React 19 alternative to `react-json-view`** built for AI tool-calls, MCP inspectors, SSE streams, eval dashboards, and large API payloads.
 
@@ -70,7 +70,7 @@ export function ToolCallStream({ rawStreamChunk }: { rawStreamChunk: string }) {
 }
 ```
 
-### Headless Core (`json-pulse/core`, ~5.9 KB gzip, 0 React deps)
+### Headless Core (`json-pulse/core`, ~6.3 KB gzip, 0 React deps)
 
 ```ts
 import {
@@ -148,10 +148,15 @@ const matches = searchTree(snap2.root, 'streaming');
 
 ## Bundle Size & Benchmarks
 
-- `json-pulse` (full React 19 UI + core): **10.75 KB gzip** (0 runtime dependencies)
-- `json-pulse/core` (headless parser, diff, flatten, search): **5.90 KB gzip**
-- `json-pulse/styles.css`: **2.70 KB gzip**
-- **108,004 nodes (1.46 MB JSON):** full-tree search in `~30 ms`, incremental 250-chunk streaming + diff in `~11 ms`.
+Measured on **Apple M3 (8 cores, 8 GB RAM)**, Node `v22.22.2`, React `19.3.1` ([full report](https://github.com/002love/json-pulse/blob/main/docs/benchmarks.md)):
+
+- `json-pulse` (full React 19 UI + core): **11.46 KB gzip** (0 runtime dependencies)
+- `json-pulse/core` (headless parser, diff, flatten, search): **6.28 KB gzip**
+- `json-pulse/styles.css`: **2.86 KB gzip**
+- **Third-party 300 KB `hugeJson.json` (50 runs, from `react-json-view-lite-benchmark`):** median **4.0 ms** (P90 **5.0 ms**, **332 DOM elements**) vs `react-json-view-lite` **40.7 ms** (`10.2×` slower, 53,563 DOM elements) and `@uiw/react-json-view` **155.9 ms** (`39.1×` slower).
+- **100,000 expanded nodes:** renders in **28.8 ms** with **333 DOM elements** (`16.8×` faster than `react-json-view-lite`, `81.5×` faster than `@uiw/react-json-view`).
+- **200 KB / 500-chunk stream:** incremental `append + diff` in **15.07 ms** with **0 errors** (`110.2×` faster than `jsonrepair + JSON.parse`).
+- **108,004 nodes (1.42 MiB JSON):** full-tree search in **7.7 ms**, full flatten in **8.5 ms**.
 
 ---
 
