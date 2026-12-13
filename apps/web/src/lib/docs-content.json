@@ -1,0 +1,122 @@
+{
+  "overview": {
+    "heading": "What json-pulse is",
+    "paragraphs": [
+      "json-pulse is a zero-dependency React 18 and React 19 component (11.5 KB gzip) and headless TypeScript parser (json-pulse/core, 6.3 KB gzip) for inspecting JSON payloads while they arrive.",
+      "Unlike static tree viewers that fail until JSON.parse succeeds, json-pulse parses truncated LLM token streams incrementally, flashes added or modified keys inline like Chrome DevTools, and virtualizes 100,000+ rows at constant DOM height."
+    ]
+  },
+  "formats": [
+    {
+      "label": "Input (value prop)",
+      "detail": "Any JavaScript object, array, string, number, boolean, or null. Circular object references are detected and rendered safely without throwing."
+    },
+    {
+      "label": "Input (partial prop)",
+      "detail": "Complete or incomplete UTF-8 JSON strings from Server-Sent Events, WebSockets, or LLM streams. Markdown ```json fences are stripped automatically."
+    },
+    {
+      "label": "Output (UI component)",
+      "detail": "Accessible virtualized DOM tree with collapsible branches, search and filter bar, JSONPath and value copy actions, and per-node added/updated flash states."
+    },
+    {
+      "label": "Output (json-pulse/core)",
+      "detail": "Framework-agnostic streaming AST, path diff sets (computeDiff), flattened visible row arrays (flattenTree), search matches (searchTree), and normalized JS values (toValue)."
+    }
+  ],
+  "concreteExample": {
+    "heading": "Concrete streaming example (input -> output)",
+    "inputLabel": "Incomplete input chunk passed to partial",
+    "input": "```json\n{\"tool\":\"query_orders\",\"status\":\"streaming\",\"filters\":{\"region\":\"eu-west\",\"min_total\":120},\"items\":[{\"id\":\"ord_901\",\"state\":\"pa",
+    "outputLabel": "Parsed tree state rendered immediately by json-pulse",
+    "output": "{\n  \"tool\": \"query_orders\",\n  \"status\": \"streaming\",\n  \"filters\": { \"region\": \"eu-west\", \"min_total\": 120 },\n  \"items\": [\n    { \"id\": \"ord_901\", \"state\": \"pa\" /* status: streaming, auto-closed */ }\n  ]\n}\n// stats: { totalNodes: 9, status: \"streaming\" }"
+  },
+  "limitations": [
+    "Read-only inspector: json-pulse does not provide inline editing of JSON keys or values.",
+    "Single JSON document per instance: NDJSON or JSON Lines feeds must be split per line or wrapped into an array before passing.",
+    "Virtual scrolling requires a finite container height (default 420px via the height prop) and a browser DOM environment.",
+    "React component requires React >= 18; for non-React environments (Vue, Svelte, Node, Workers), import from json-pulse/core."
+  ],
+  "steps": [
+    "Install the package with npm install json-pulse (or add the shadcn/ui wrapper via npx shadcn@latest add https://json.dentry.rocks/r/json-pulse.json).",
+    "Import JsonInspector from 'json-pulse' and its stylesheet 'json-pulse/styles.css'.",
+    "Pass a JavaScript value via the value prop for static or polling state, or pass an incomplete JSON string via the partial prop for streaming LLM output.",
+    "Configure expandDepth, highlightChanges, virtualized, searchable, and followStream to match your viewport and update cadence."
+  ],
+  "faq": [
+    {
+      "question": "How does json-pulse handle incomplete JSON from LLM streams?",
+      "answer": "Pass the raw accumulated string to the partial prop. StreamingJsonParser strips optional ```json markdown fences, tracks open containers and strings, auto-closes unfinished tokens for display, and reports status as 'streaming' until valid closing delimiters arrive."
+    },
+    {
+      "question": "Is json-pulse compatible with React 19 as an alternative to react-json-view?",
+      "answer": "Yes. json-pulse has zero runtime dependencies and supports React 18 and React 19 with full TypeScript types. Replacing react-json-view typically only requires changing the import and renaming the src prop to value."
+    },
+    {
+      "question": "How many JSON nodes can json-pulse render smoothly?",
+      "answer": "With virtualized enabled (default), json-pulse flattens expanded paths and mounts only the visible viewport rows (~20-30 DOM nodes) regardless of payload size. The built-in stress test renders 108,000+ nodes at 60 fps."
+    },
+    {
+      "question": "Does json-pulse require Tailwind CSS or shadcn/ui?",
+      "answer": "No. Importing 'json-pulse/styles.css' provides complete standalone styling using scoped CSS custom properties. If Tailwind or shadcn/ui is present, theme='auto' automatically inherits .dark mode and standard CSS variables."
+    },
+    {
+      "question": "Can I use the streaming JSON parser outside React?",
+      "answer": "Yes. Import StreamingJsonParser, computeDiff, flattenTree, searchTree, and toValue from 'json-pulse/core'. The core entry point is 6.3 KB gzip with zero React or DOM dependencies."
+    },
+    {
+      "question": "What inputs or use cases are not supported by json-pulse?",
+      "answer": "json-pulse is read-only (no WYSIWYG editing) and parses one JSON document per component instance. Multi-document streams like NDJSON should be split by newline first, and non-JSON formats such as YAML or TOML must be converted to JS objects or JSON before rendering."
+    }
+  ],
+  "examples": [
+    {
+      "slug": "streaming-llm-tool-call",
+      "tab": "stream",
+      "title": "Streaming LLM Tool Call Example — json-pulse",
+      "description": "See how json-pulse parses incomplete JSON from LLM tool calls and SSE streams live without syntax errors, with input, output, and React code.",
+      "heading": "Streaming Incomplete LLM Tool-Call JSON",
+      "summary": "Demonstrates passing truncated JSON tokens wrapped in markdown fences directly into JsonInspector via the partial prop.",
+      "input": "```json\n{\"call_id\":\"call_48f2\",\"tool\":\"search_inventory\",\"args\":{\"warehouse\":\"fra-1\",\"sku_prefix\":\"JP-\",\"in_stock_only\":true},\"partial_results\":[{\"sku\":\"JP-104\",\"qty\":42,\"status\":\"re",
+      "output": "{\n  \"call_id\": \"call_48f2\",\n  \"tool\": \"search_inventory\",\n  \"args\": {\n    \"warehouse\": \"fra-1\",\n    \"sku_prefix\": \"JP-\",\n    \"in_stock_only\": true\n  },\n  \"partial_results\": [\n    {\n      \"sku\": \"JP-104\",\n      \"qty\": 42,\n      \"status\": \"re\"\n    }\n  ]\n}\n// parser status: \"streaming\" | fences stripped | active cursor at $.partial_results[0].status",
+      "code": "import { JsonInspector } from 'json-pulse';\nimport 'json-pulse/styles.css';\n\nexport function ToolCallInspector({ rawChunk }: { rawChunk: string }) {\n  return (\n    <JsonInspector\n      partial={rawChunk}\n      expandDepth={3}\n      highlightChanges\n      followStream\n      height={420}\n    />\n  );\n}",
+      "notes": [
+        "No manual try/catch around JSON.parse or regex stripping of ```json fences is needed.",
+        "followStream keeps the active streaming leaf scrolled into view while tokens arrive.",
+        "Once closing brackets arrive, status transitions from 'streaming' to 'complete'."
+      ]
+    },
+    {
+      "slug": "live-diff-flashing",
+      "tab": "diff",
+      "title": "Live JSON Diff Flashing Example — json-pulse",
+      "description": "Inspect real-time WebSocket and polling JSON updates with Chrome DevTools-style added and modified key highlights using json-pulse.",
+      "heading": "Live Diff Flashing on Reactive JSON Updates",
+      "summary": "Demonstrates automatic path-level diffing when a reactive object updates over WebSockets or polling intervals.",
+      "input": "// Previous payload (t = 0s)\n{\"cluster\":\"eu-central\",\"healthy\":true,\"latency_ms\":18,\"active_jobs\":14}\n\n// Next payload (t = 1s)\n{\"cluster\":\"eu-central\",\"healthy\":true,\"latency_ms\":24,\"active_jobs\":15,\"last_event\":\"worker_scaled\"}",
+      "output": "Diff paths computed by computeDiff(prev, next):\n- $.latency_ms  -> updated (18 -> 24, amber flash)\n- $.active_jobs -> updated (14 -> 15, amber flash)\n- $.last_event  -> added (\"worker_scaled\", green flash)\n- $.cluster, $.healthy -> unchanged (no flash)",
+      "code": "import { JsonInspector } from 'json-pulse';\nimport 'json-pulse/styles.css';\n\nexport function TelemetryViewer({ snapshot }: { snapshot: Record<string, unknown> }) {\n  return (\n    <JsonInspector\n      value={snapshot}\n      expandDepth={2}\n      highlightChanges\n      height={420}\n    />\n  );\n}",
+      "notes": [
+        "Added keys flash green and updated primitive values flash amber, matching Chrome DevTools.",
+        "Respects prefers-reduced-motion automatically.",
+        "Unchanged branches remain stable without collapsing user-expanded paths."
+      ]
+    },
+    {
+      "slug": "virtualized-100k-nodes",
+      "tab": "stress",
+      "title": "Virtualized 100k+ JSON Nodes Example — json-pulse",
+      "description": "Render and search 100,000+ JSON nodes at 60 fps in React 18 and 19 with built-in O(1) row virtualization and zero external dependencies.",
+      "heading": "Virtualized 100,000+ Node JSON Tree & Full-Tree Search",
+      "summary": "Demonstrates constant-DOM rendering and instant filtering over large nested JSON datasets without react-window or TanStack Virtual.",
+      "input": "{\n  \"generated_at\": \"2026-12-14T00:00:00Z\",\n  \"records\": [\n    { \"id\": 0, \"service\": \"gateway\", \"status\": 200, \"duration_ms\": 11, \"region\": \"iad\" },\n    // ... 11,999 more objects (~108,000 total JSON nodes)\n  ]\n}",
+      "output": "Inspector stats reported via onStatsChange:\n{\n  \"totalNodes\": 108003,\n  \"visibleRows\": 108003,\n  \"renderedRows\": 26,\n  \"status\": \"complete\"\n}\n// Only 26 DOM rows are mounted inside the 420px scroll viewport.",
+      "code": "import { JsonInspector } from 'json-pulse';\nimport 'json-pulse/styles.css';\n\nexport function LargePayloadViewer({ data }: { data: unknown }) {\n  return (\n    <JsonInspector\n      value={data}\n      virtualized\n      searchable\n      expandDepth={2}\n      height={420}\n      onStatsChange={(stats) => console.log(stats.totalNodes, stats.renderedRows)}\n    />\n  );\n}",
+      "notes": [
+        "Press / or Cmd+F inside the inspector to search across all 100k+ nodes, including collapsed branches.",
+        "Toggle Filter mode in the search bar to hide non-matching branches while keeping ancestor context.",
+        "Zero external virtualization libraries are required; row windowing is built into the 11.5 KB bundle."
+      ]
+    }
+  ]
+}

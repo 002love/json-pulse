@@ -3,14 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>json-pulse — Streaming JSON Inspector for React | Alternative to react-json-view</title>
+    <title>json-pulse — Streaming JSON Inspector for React 18 &amp; 19</title>
     <meta
       name="description"
-      content="JSON inspector for data that's still arriving. Renders partial LLM streams, 100k+ virtualized nodes, and live diffs in one zero-dependency React component (React ≥18)."
-    />
-    <meta
-      name="keywords"
-      content="json-pulse, React 19 alternative to react-json-view, streaming JSON inspector, virtualized 100k nodes, partial JSON viewer, LLM tool call inspector, MCP inspector, shadcn JSON viewer"
+      content="Streaming JSON inspector for React 18 and 19. Renders partial LLM streams, 100k+ virtualized nodes, and live DevTools-style diffs with zero dependencies."
     />
     <link rel="canonical" href="https://json.dentry.rocks/" />
 
@@ -20,22 +16,22 @@
     <meta property="og:url" content="https://json.dentry.rocks/" />
     <meta
       property="og:title"
-      content="json-pulse — JSON inspector for data that's still arriving."
+      content="json-pulse — Streaming JSON Inspector for React 18 &amp; 19"
     />
     <meta
       property="og:description"
-      content="Renders partial streams, 100k+ nodes, and live diffs in one zero-dependency React component. Drop-in alternative to react-json-view."
+      content="Streaming JSON inspector for React 18 and 19. Renders partial LLM streams, 100k+ virtualized nodes, and live DevTools-style diffs with zero dependencies."
     />
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
-      content="json-pulse — JSON inspector for data that's still arriving."
+      content="json-pulse — Streaming JSON Inspector for React 18 &amp; 19"
     />
     <meta
       name="twitter:description"
-      content="Renders partial streams, 100k+ nodes, and live diffs in one zero-dependency React component."
+      content="Renders partial LLM streams, 100k+ virtualized nodes, and live diffs in one zero-dependency React component."
     />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -46,6 +42,83 @@
       href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "name": "json-pulse",
+            "description": "Zero-dependency streaming JSON inspector for React 18 and 19 that renders incomplete LLM JSON streams live, flashes path diffs, and virtualizes 100,000+ nodes.",
+            "url": "https://json.dentry.rocks/",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "Web",
+            "softwareRequirements": "React 18+ or JavaScript/TypeScript runtime via json-pulse/core",
+            "license": "https://opensource.org/licenses/MIT",
+            "codeRepository": "https://github.com/002love/json-pulse",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "How does json-pulse handle incomplete JSON from LLM streams?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Pass the raw accumulated string to the partial prop. StreamingJsonParser strips optional ```json markdown fences, tracks open containers and strings, auto-closes unfinished tokens for display, and reports status as 'streaming' until valid closing delimiters arrive."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Is json-pulse compatible with React 19 as an alternative to react-json-view?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. json-pulse has zero runtime dependencies and supports React 18 and React 19 with full TypeScript types. Replacing react-json-view typically only requires changing the import and renaming the src prop to value."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How many JSON nodes can json-pulse render smoothly?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "With virtualized enabled (default), json-pulse flattens expanded paths and mounts only the visible viewport rows (~20-30 DOM nodes) regardless of payload size. The built-in stress test renders 108,000+ nodes at 60 fps."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does json-pulse require Tailwind CSS or shadcn/ui?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Importing 'json-pulse/styles.css' provides complete standalone styling using scoped CSS custom properties. If Tailwind or shadcn/ui is present, theme='auto' automatically inherits .dark mode and standard CSS variables."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Can I use the streaming JSON parser outside React?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Import StreamingJsonParser, computeDiff, flattenTree, searchTree, and toValue from 'json-pulse/core'. The core entry point is 6.3 KB gzip with zero React or DOM dependencies."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What inputs or use cases are not supported by json-pulse?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "json-pulse is read-only (no WYSIWYG editing) and parses one JSON document per component instance. Multi-document streams like NDJSON should be split by newline first, and non-JSON formats such as YAML or TOML must be converted to JS objects or JSON before rendering."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
 
     <script>
       (() => {
