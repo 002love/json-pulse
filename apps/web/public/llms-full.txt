@@ -2,9 +2,9 @@
 
 `json-pulse` is a zero-dependency, DevTools-grade streaming JSON inspector for React 19 (and React 18+), built as a modern drop-in replacement for `react-json-view`.
 
-- Full UI + Core (`json-pulse`): **10.75 KB gzip**, 0 runtime dependencies.
-- Headless Core (`json-pulse/core`): **5.90 KB gzip**, 0 React dependencies (works in Node, RSC, Workers).
-- Stylesheet (`json-pulse/styles.css`): **2.70 KB gzip**, inherits Tailwind / shadcn CSS variables and `.dark`.
+- Full UI + Core (`json-pulse`): **11.46 KB gzip**, 0 runtime dependencies.
+- Headless Core (`json-pulse/core`): **6.28 KB gzip**, 0 React dependencies (works in Node, RSC, Workers).
+- Stylesheet (`json-pulse/styles.css`): **2.86 KB gzip**, inherits Tailwind / shadcn CSS variables and `.dark`.
 - Verified in CI with byte-by-byte fuzzing over real LLM/MCP payloads and a 108,004-node benchmark.
 
 ---
@@ -261,12 +261,12 @@ Install via `npx shadcn@latest add https://json.dentry.rocks/r/json-pulse.json` 
 
 ---
 
-## Benchmarks (CI Verified)
+## Benchmarks (Apple M3, Node v22.22.2, React 19.3.1)
 
-- Dataset: 108,004 nodes (12,000 nested objects, 1.46 MB JSON)
-- Rendered DOM rows when virtualized: ~30–40 rows regardless of 108k tree size
-- Full-tree search across 108k nodes: ~30 ms
-- Incremental 250-chunk streaming parse + diff: ~11 ms
+- Dataset: 100,000–108,004 nodes (1.42 MiB JSON)
+- 100,000 expanded nodes SSR render: 28.8 ms with 333 DOM elements (16.8× faster than `react-json-view-lite`, 81.5× faster than `@uiw/react-json-view`)
+- 200 KB / 500-chunk incremental streaming parse + diff: 15.07 ms, 0 throws (110.2× faster than `jsonrepair + JSON.parse`)
+- Full-tree search across 108k nodes: 7.7 ms; full flatten: 8.5 ms
 
 ---
 

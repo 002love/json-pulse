@@ -133,15 +133,15 @@ export function ComparisonTable() {
         <p className="text-[15px] leading-[1.55] text-[var(--fg)]">
           <span className="font-medium">200 KB stream, 500 chunks:</span>{' '}
           <code className="font-mono text-[13px]">json-pulse/core</code>{' '}
-          <strong className="font-mono text-[13px] font-semibold">67 ms, 0 throws</strong>
+          <strong className="font-mono text-[13px] font-semibold">15.5 ms, 0 throws</strong>
           <span className="text-[var(--fg-muted)]">
             {' '}
-            vs <code className="font-mono text-[13px]">jsonrepair + JSON.parse</code> 5,115 ms, 3
-            throws (76.7× slower)
+            vs <code className="font-mono text-[13px]">jsonrepair + JSON.parse</code> 1,660 ms, 3
+            throws (107.4× slower)
           </span>
         </p>
         <p className="font-mono text-[13px] text-[var(--fg-muted)]">
-          Node v26 · React 19.3.1 · Reproduce:{' '}
+          Apple M3 · Node v22 · React 19.3.1 · Reproduce:{' '}
           <a
             href={BENCHMARK_REPORT_URL}
             target="_blank"

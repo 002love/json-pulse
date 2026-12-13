@@ -200,13 +200,17 @@ function countDomElements(html) {
 // Isolated SSR Worker Mode (spawned per library/scenario for clean heap & timeout guard)
 // ---------------------------------------------------------------------------
 
-async function runSsrWorker(lib, mode, itemCount) {
+async function runSsrWorker(lib, mode, itemCount, forcedIterations) {
   const React = (await import('react')).default;
   const { renderToString } = await import('react-dom/server');
   const { fromValue } = await import(pathToFileURL(JP_DIST_CORE).href);
 
   const payload =
-    itemCount === 'small' ? generateSmallPayload() : generateExactTreePayload(Number(itemCount));
+    itemCount === 'small'
+      ? generateSmallPayload()
+      : itemCount === 'hugeJson'
+        ? JSON.parse(readFileSync(resolve(__dirname, 'fixtures/hugeJson.json'), 'utf8'))
+        : generateExactTreePayload(Number(itemCount));
   const totalNodes = fromValue(payload).size;
 
   let renderFn;
@@ -251,7 +255,13 @@ async function runSsrWorker(lib, mode, itemCount) {
   const warmupHtml = renderFn();
   const warmupMs = performance.now() - w0;
 
-  const iterations = warmupMs > 2500 ? 1 : warmupMs > 400 ? 3 : 5;
+  const iterations = forcedIterations
+    ? Number(forcedIterations)
+    : warmupMs > 2500
+      ? 1
+      : warmupMs > 400
+        ? 3
+        : 5;
   const times = [];
   let html = warmupHtml;
   for (let i = 0; i < iterations; i++) {
@@ -268,9 +278,11 @@ async function runSsrWorker(lib, mode, itemCount) {
     mode,
     totalNodes,
     iterations,
-    medianMs: median(times),
     minMs: Math.min(...times),
     maxMs: Math.max(...times),
+    meanMs: mean(times),
+    medianMs: median(times),
+    p90Ms: percentile(times, 90),
     domNodes,
     htmlBytes,
   };
@@ -278,8 +290,8 @@ async function runSsrWorker(lib, mode, itemCount) {
 }
 
 if (process.argv[2] === '--ssr-worker') {
-  const [, , , lib, mode, itemCount] = process.argv;
-  await runSsrWorker(lib, mode, itemCount);
+  const [, , , lib, mode, itemCount, forcedIterations] = process.argv;
+  await runSsrWorker(lib, mode, itemCount, forcedIterations);
   process.exit(0);
 }
 
@@ -287,11 +299,22 @@ if (process.argv[2] === '--ssr-worker') {
 // Main Benchmark Runner
 // ---------------------------------------------------------------------------
 
-function runSsrIsolated(lib, mode, itemCount, timeoutMs = 20_000) {
+function runSsrIsolated(lib, mode, itemCount, timeoutMs = 20_000, forcedIterations = undefined) {
   try {
+    const args = [
+      '--max-old-space-size=4096',
+      fileURLToPath(import.meta.url),
+      '--ssr-worker',
+      lib,
+      mode,
+      String(itemCount),
+    ];
+    if (forcedIterations !== undefined) {
+      args.push(String(forcedIterations));
+    }
     const stdout = execFileSync(
       process.execPath,
-      ['--max-old-space-size=4096', fileURLToPath(import.meta.url), '--ssr-worker', lib, mode, String(itemCount)],
+      args,
       {
         cwd: __dirname,
         env: { ...process.env, NODE_ENV: 'production' },
@@ -699,6 +722,20 @@ for (const scenario of ssrMatrix) {
   ssrResults.push({ ...scenario, entries });
 }
 
+console.log('\n2b. Running Third-Party Dataset benchmark (react-json-view-lite hugeJson.json, 301 KB, 50 runs)...');
+const hugeJsonEntries = [];
+for (const lib of libs) {
+  const res = runSsrIsolated(lib, 'expanded', 'hugeJson', 60_000, 50);
+  hugeJsonEntries.push(res);
+  if (res.status === 'ok') {
+    console.log(
+      `    ${lib.padEnd(24)} min: ${res.minMs.toFixed(1).padStart(6)} ms | max: ${res.maxMs.toFixed(1).padStart(6)} ms | avg: ${res.meanMs.toFixed(1).padStart(6)} ms | med: ${res.medianMs.toFixed(1).padStart(6)} ms | p90: ${res.p90Ms.toFixed(1).padStart(6)} ms | DOM: ${String(res.domNodes).padStart(7)} | HTML: ${(res.htmlBytes / 1024).toFixed(1).padStart(7)} KB`,
+    );
+  } else {
+    console.log(`    ${lib.padEnd(24)} FAILED (${res.status.toUpperCase()}) ${res.error || ''}`);
+  }
+}
+
 console.log('\n3. Measuring Minified + Gzipped Bundle Sizes (Rollup + Terser, level 9 gzip)...');
 const bundles = await benchmarkBundleSizes();
 for (const b of bundles) {
@@ -727,6 +764,6 @@ for (const r of tradeoffs.smallSsr) {
   }
 }
 
-const fullReport = { env: envInfo, streaming, ssr: ssrResults, bundles, tradeoffs };
+const fullReport = { env: envInfo, streaming, ssr: ssrResults, hugeJson: hugeJsonEntries, bundles, tradeoffs };
 writeFileSync(resolve(__dirname, 'results.json'), JSON.stringify(fullReport, null, 2));
 console.log('\nSaved raw JSON results to benchmarks/results.json');
