@@ -137,38 +137,9 @@ export interface ComparisonMetricRow {
 }
 
 /**
- * Verified from isolated reproducible suite (`docs/benchmarks.md`, Apple M3, Node v22.22.2, React 19.3.1)
- * and live `npm view` metadata.
+ * Capability & bundle comparison (speed benchmarks live in BENCHMARK_GROUPS above).
  */
 export const COMPARISON_ROWS: readonly ComparisonMetricRow[] = [
-  {
-    metric: '300 KB hugeJson (50 runs)',
-    pulse: { main: '4.0 ms', sub: 'p90 5.0 ms', strong: true },
-    lite: { main: '40.7 ms', sub: '10.2× slower' },
-    uiw: { main: '155.9 ms', sub: '39.1× slower' },
-    rjv: { main: '—', muted: true },
-  },
-  {
-    metric: '100k nodes render',
-    pulse: { main: '28.8 ms', strong: true },
-    lite: { main: '484 ms', sub: '16.8× slower' },
-    uiw: { main: '2,346 ms', sub: '81.5× slower' },
-    rjv: { main: '—', muted: true },
-  },
-  {
-    metric: 'DOM nodes at 100k',
-    pulse: { main: '333', strong: true },
-    lite: { main: '433,333', sub: '1,301× more' },
-    uiw: { main: '1,022,221', sub: '3,070× more' },
-    rjv: { main: '—', muted: true },
-  },
-  {
-    metric: 'React 18 / 19',
-    pulse: { icon: 'check', strong: true },
-    lite: { icon: 'check' },
-    uiw: { icon: 'check' },
-    rjv: { icon: 'cross', main: 'peer deps', muted: true },
-  },
   {
     metric: 'Partial JSON stream',
     pulse: { icon: 'check', strong: true },
@@ -180,15 +151,36 @@ export const COMPARISON_ROWS: readonly ComparisonMetricRow[] = [
     metric: 'Live diff highlights',
     pulse: { icon: 'check', strong: true },
     lite: { main: '—', muted: true },
+    uiw: { main: 'Shallow', muted: true },
+    rjv: { main: '—', muted: true },
+  },
+  {
+    metric: 'Built-in virtualization',
+    pulse: { icon: 'check', strong: true },
+    lite: { main: '—', muted: true },
     uiw: { main: '—', muted: true },
     rjv: { main: '—', muted: true },
+  },
+  {
+    metric: 'React 18 / 19',
+    pulse: { icon: 'check', strong: true },
+    lite: { icon: 'check' },
+    uiw: { icon: 'check' },
+    rjv: { icon: 'cross', main: 'peer deps', muted: true },
   },
   {
     metric: 'Direct dependencies',
     pulse: { main: '0', strong: true },
     lite: { main: '0' },
-    uiw: { main: '0' },
+    uiw: { main: '0', sub: 'peer @babel/runtime' },
     rjv: { main: '4' },
+  },
+  {
+    metric: 'Bundle (JS + CSS, gzip)',
+    pulse: { main: '14.3 KB', sub: 'core 6.3 KB', strong: true },
+    lite: { main: '2.8 KB' },
+    uiw: { main: '8.6 KB' },
+    rjv: { main: '~48 KB', muted: true },
   },
   {
     metric: 'Inline value editing',
@@ -196,6 +188,96 @@ export const COMPARISON_ROWS: readonly ComparisonMetricRow[] = [
     lite: { main: '—', muted: true },
     uiw: { icon: 'check' },
     rjv: { icon: 'check' },
+  },
+];
+
+export interface BenchmarkBarEntry {
+  label: string;
+  ms: number;
+  valueText: string;
+  highlight?: boolean;
+}
+
+export interface BenchmarkGroup {
+  id: string;
+  title: string;
+  headline: string;
+  subtitle: string;
+  footnote?: string;
+  entries: readonly BenchmarkBarEntry[];
+}
+
+/**
+ * Verified from isolated reproducible suite (`docs/benchmarks.md`, Apple M3, Node v22.22.2, React 19.3.1).
+ */
+export const BENCHMARK_GROUPS: readonly BenchmarkGroup[] = [
+  {
+    id: 'streaming',
+    title: 'Streaming LLM JSON',
+    headline: '107×',
+    subtitle: '200 KB · 500 chunks · 0 throws',
+    footnote: 'jsonrepair threw 3× mid-stream',
+    entries: [
+      {
+        label: 'json-pulse/core',
+        ms: 15.46,
+        valueText: '15.5 ms',
+        highlight: true,
+      },
+      {
+        label: 'jsonrepair + JSON.parse',
+        ms: 1660.48,
+        valueText: '1,660 ms',
+      },
+    ],
+  },
+  {
+    id: 'huge-json',
+    title: '300 KB hugeJson.json',
+    headline: '10×–39×',
+    subtitle: '50 runs, median · 332 DOM',
+    entries: [
+      {
+        label: 'json-pulse',
+        ms: 4.0,
+        valueText: '4.0 ms',
+        highlight: true,
+      },
+      {
+        label: 'react-json-view-lite',
+        ms: 40.7,
+        valueText: '40.7 ms',
+      },
+      {
+        label: '@uiw/react-json-view',
+        ms: 155.9,
+        valueText: '155.9 ms',
+      },
+    ],
+  },
+  {
+    id: '100k-nodes',
+    title: '100,000 Expanded Nodes',
+    headline: '17×–81×',
+    subtitle: 'React 19 SSR · 333 DOM',
+    entries: [
+      {
+        label: 'json-pulse',
+        ms: 28.8,
+        valueText: '28.8 ms',
+        highlight: true,
+      },
+      {
+        label: 'react-json-view-lite',
+        ms: 484.0,
+        valueText: '484 ms',
+      },
+      {
+        label: '@uiw/react-json-view',
+        ms: 2345.9,
+        valueText: '2,346 ms',
+      },
+    ],
   },
 ];
 
