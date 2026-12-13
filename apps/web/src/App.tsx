@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { ComparisonTable } from './components/ComparisonTable';
+import { DocsAndFaqSection } from './components/DocsAndFaqSection';
 import { GitHubIcon, MoonIcon, StarIcon, SunIcon } from './components/Icons';
 import { InstallBar } from './components/InstallBar';
 import { Playground } from './components/Playground';
@@ -228,6 +229,11 @@ export function App() {
         <div className="mt-24 md:mt-32">
           <ComparisonTable />
         </div>
+
+        {/* Documentation, Worked Examples, and FAQ */}
+        <div className="mt-24 md:mt-32">
+          <DocsAndFaqSection />
+        </div>
       </main>
 
       {/* Clean two-sided Footer — no middle dots */}
@@ -279,6 +285,12 @@ export function App() {
               className="font-mono hover:text-[var(--fg)] transition-colors duration-150"
             >
               /llms-full.txt
+            </a>
+            <a
+              href="/sitemap.xml"
+              className="font-mono hover:text-[var(--fg)] transition-colors duration-150"
+            >
+              /sitemap.xml
             </a>
           </div>
         </div>

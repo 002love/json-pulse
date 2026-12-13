@@ -1,6 +1,14 @@
 # json-pulse
 
-> DevTools-grade streaming JSON inspector for React 19. Streams incomplete/unclosed LLM JSON live, flashes changes like Chrome DevTools, and virtualizes 100,000+ nodes with zero runtime dependencies (11.5 KB gzip). Drop-in React 19 alternative to `react-json-view`.
+> DevTools-grade streaming JSON inspector for React 18 & 19. Streams incomplete/unclosed LLM JSON live, flashes changes like Chrome DevTools, and virtualizes 100,000+ nodes with zero runtime dependencies (11.5 KB gzip). Drop-in React 19 alternative to `react-json-view`.
+
+## Capabilities
+
+- Incrementally parses incomplete or unclosed JSON strings (including markdown ```` ```json ```` fences) via the `partial` prop without throwing syntax errors.
+- Computes path-level diffs between updates and flashes added or modified keys inline.
+- Virtualizes 100,000+ flattened JSON rows at constant DOM size (~20–30 mounted rows).
+- Provides full-tree search (`/` or `Cmd+F`) with Filter mode, JSONPath copy, and dark/light CSS token theming.
+- Ships a framework-agnostic headless core (`json-pulse/core`, 6.3 KB gzip, zero React dependencies).
 
 ## Install
 
@@ -64,6 +72,13 @@ import {
 } from 'json-pulse/core';
 ```
 
+## Formats & Limits
+
+- Input (`value`): Any JavaScript object, array, string, number, boolean, or `null` (circular references are guarded).
+- Input (`partial`): Complete or truncated UTF-8 JSON strings, optionally wrapped in ```` ```json ```` markdown code fences.
+- Output: Interactive virtualized HTML tree, diff highlights, JSONPath / value copy callbacks, or typed AST nodes via `json-pulse/core`.
+- Limits: Read-only inspector (no inline value editing); single JSON document per instance (split NDJSON lines before passing); requires React `>=18` for `<JsonInspector>` (`json-pulse/core` works in any JS/TS runtime).
+
 ## Key Props (`JsonInspectorProps`)
 
 - `value?: unknown` — Static or reactive JS object/array/primitive.
@@ -78,10 +93,18 @@ import {
 - `onCopyPath?: (path: string) => void` / `onCopyValue?: (value: unknown, path: string) => void`.
 - `onStatsChange?: (stats: { totalNodes, visibleRows, renderedRows, status }) => void`.
 
-## Documentation & Links
+## Pages & Examples
 
+- [Interactive Playground & Docs](https://json.dentry.rocks/): Live AI stream, 108k-node stress test, live diff, paste playground, comparison, and FAQ.
+- [Example: Streaming LLM Tool Call](https://json.dentry.rocks/examples/streaming-llm-tool-call/): Incomplete JSON chunk input to auto-closed streaming tree output.
+- [Example: Live Diff Flashing](https://json.dentry.rocks/examples/live-diff-flashing/): Path-level added and updated change highlights between payloads.
+- [Example: Virtualized 100k Nodes](https://json.dentry.rocks/examples/virtualized-100k-nodes/): Constant-DOM rendering and full-tree search across 108,000+ nodes.
 - [Full LLM Documentation](https://json.dentry.rocks/llms-full.txt): Complete API, all props, core exports, recipes, CSS tokens, and benchmarks.
 - [Shadcn Registry Item](https://json.dentry.rocks/r/json-pulse.json): Registry JSON with `dependencies: ["json-pulse"]`.
-- [Interactive Demo](https://json.dentry.rocks/): Live AI stream, 108k-node stress test, live diff, and paste playground.
-- [GitHub Repository](https://github.com/002love/json-pulse)
-- [npm Package](https://www.npmjs.com/package/json-pulse)
+- [XML Sitemap](https://json.dentry.rocks/sitemap.xml): All public indexable pages on `json.dentry.rocks`.
+
+## Source & Contacts
+
+- Hub: https://dentry.rocks/
+- GitHub Repository: https://github.com/002love/json-pulse
+- npm Package: https://www.npmjs.com/package/json-pulse

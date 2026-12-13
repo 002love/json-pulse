@@ -34,8 +34,19 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+function getInitialScenario(): ScenarioId {
+  if (typeof window === 'undefined') {
+    return 'stream';
+  }
+  const tab = new URLSearchParams(window.location.search).get('tab');
+  if (tab === 'stream' || tab === 'stress' || tab === 'diff' || tab === 'paste') {
+    return tab;
+  }
+  return 'stream';
+}
+
 export function Playground({ onToast }: PlaygroundProps) {
-  const [scenario, setScenario] = useState<ScenarioId>('stream');
+  const [scenario, setScenario] = useState<ScenarioId>(getInitialScenario);
   const [stats, setStats] = useState<InspectorStats>({
     totalNodes: 0,
     visibleRows: 0,
