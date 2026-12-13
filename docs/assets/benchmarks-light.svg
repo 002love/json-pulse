@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="272" viewBox="0 0 840 272" fill="none" role="img" aria-label="json-pulse benchmarks: 107x faster streaming LLM JSON, 10x to 39x faster on 300 KB hugeJson.json, and 17x to 81x faster on 100,000 expanded nodes">
+  <defs>
+    <clipPath id="card-clip">
+      <rect x="0.5" y="0.5" width="839" height="271" rx="8" />
+    </clipPath>
+    <style>
+      .sans { font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
+      .mono { font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    </style>
+  </defs>
+
+  <g clip-path="url(#card-clip)">
+    <!-- Clean canvas -->
+    <rect x="0" y="0" width="840" height="272" fill="#ffffff" />
+
+    <!-- Column dividers -->
+    <line x1="280.5" y1="0" x2="280.5" y2="232.5" stroke="#e5e5e5" stroke-width="1" />
+    <line x1="560.5" y1="0" x2="560.5" y2="232.5" stroke="#e5e5e5" stroke-width="1" />
+
+    <!-- Column 1: Streaming LLM JSON -->
+    <text x="24" y="30" dominant-baseline="central" class="sans" font-size="13" font-weight="500" fill="#555555">Streaming LLM JSON</text>
+    <text x="24" y="68" class="sans" font-size="26" font-weight="600" letter-spacing="-0.03em" fill="#171717">107×<tspan dx="6" font-size="13" font-weight="400" letter-spacing="0" fill="#6b6b6b">faster</tspan></text>
+    <text x="24" y="84" dominant-baseline="central" class="mono" font-size="11.5" font-weight="400" fill="#6b6b6b">200 KB · 500 chunks · 0 throws</text>
+
+    <text x="24" y="116" dominant-baseline="central" class="mono" font-size="11.5" font-weight="600" fill="#171717">json-pulse/core</text>
+    <text x="256" y="116" text-anchor="end" dominant-baseline="central" class="mono" font-size="11.5" font-weight="600" fill="#171717">15.5 ms</text>
+    <rect x="24" y="126" width="6" height="6" rx="2" fill="#0070f3" />
+
+    <text x="24" y="154" dominant-baseline="central" class="mono" font-size="11.5" font-weight="400" fill="#555555">jsonrepair + JSON.parse</text>
+    <text x="256" y="154" text-anchor="end" dominant-baseline="central" class="mono" font-size="11.5" font-weight="400" fill="#555555">1,660 ms</text>
+    <rect x="24" y="164" width="232" height="6" rx="2" fill="#d4d4d4" />
+
+    <text x="24" y="198" dominant-baseline="central" class="mono" font-size="11" font-weight="400" fill="#6b6b6b">jsonrepair threw 3× mid-stream</text>
+
+    <!-- Column 2: 300 KB hugeJson.json -->
+    <text x="304" y="30" dominant-baseline="central" class="sans" font-size="13" font-weight="500" fill="#555555">300 KB hugeJson.json</text>
+    <text x="304" y="68" class="sans" font-size="26" font-weight="600" letter-spacing="-0.03em" fill="#171717">10×–39×<tspan dx="6" font-size="13" font-weight="400" letter-spacing="0" fill="#6b6b6b">faster</tspan></text>
+    <text x="304" y="84" dominant-baseline="central" class="mono" font-size="11.5" font-weight="400" fill="#6b6b6b">50 runs, median · 332 DOM</text>
+
+    <text x="304" y="116" dominant-baseline="central" class="mono" font-size="11.5" font-weight="600" fill="#171717">json-pulse</text>
+    <text x="536" y="116" text-anchor="end" dominant-baseline="central" class="mono" font-size="11.5" font-weight="600" fill="#171717">4.0 ms</text>
+    <rect x="304" y="126" width="6" height="6" rx="2" fill="#0070f3" />
+
+    <text x="304" y="154" dominant-baseline="central" class="mono" font-size="11.5" font-weight="400" fill="#555555">react-json-view-lite</text>
+    <text x="536" y="154" text-anchor="end" dominant-baseline="central" class="mono" font-size="11.5" font-weight="400" fill="#555555">40.7 ms</text>
+    <rect x="304" y="164" width="61" height="6" rx="2" fill="#d4d4d4" />
+
+    <text x="304" y="192" dominant-baseline="central" class="mono" font-size="11.5" font-weight="400" fill="#555555">@uiw/react-json-view</text>
+    <text x="536" y="192" text-anchor="end" dominant-baseline="central" class="mono" font-size="11.5" font-weight="400" fill="#555555">155.9 ms</text>
+    <rect x="304" y="202" width="232" height="6" rx="2" fill="#d4d4d4" />
+
+    <!-- Column 3: 100,000 Expanded Nodes -->
+    <text x="584" y="30" dominant-baseline="central" class="sans" font-size="13" font-weight="500" fill="#555555">100,000 Expanded Nodes</text>
+    <text x="584" y="68" class="sans" font-size="26" font-weight="600" letter-spacing="-0.03em" fill="#171717">17×–81×<tspan dx="6" font-size="13" font-weight="400" letter-spacing="0" fill="#6b6b6b">faster</tspan></text>
+    <text x="584" y="84" dominant-baseline="central" class="mono" font-size="11.5" font-weight="400" fill="#6b6b6b">React 19 SSR · 333 DOM</text>
+
+    <text x="584" y="116" dominant-baseline="central" class="mono" font-size="11.5" font-weight="600" fill="#171717">json-pulse</text>
+    <text x="816" y="116" text-anchor="end" dominant-baseline="central" class="mono" font-size="11.5" font-weight="600" fill="#171717">28.8 ms</text>
+    <rect x="584" y="126" width="6" height="6" rx="2" fill="#0070f3" />
+
+    <text x="584" y="154" dominant-baseline="central" class="mono" font-size="11.5" font-weight="400" fill="#555555">react-json-view-lite</text>
+    <text x="816" y="154" text-anchor="end" dominant-baseline="central" class="mono" font-size="11.5" font-weight="400" fill="#555555">484 ms</text>
+    <rect x="584" y="164" width="48" height="6" rx="2" fill="#d4d4d4" />
+
+    <text x="584" y="192" dominant-baseline="central" class="mono" font-size="11.5" font-weight="400" fill="#555555">@uiw/react-json-view</text>
+    <text x="816" y="192" text-anchor="end" dominant-baseline="central" class="mono" font-size="11.5" font-weight="400" fill="#555555">2,346 ms</text>
+    <rect x="584" y="202" width="232" height="6" rx="2" fill="#d4d4d4" />
+
+    <!-- Quiet caption rule (no fill, no fake link) -->
+    <line x1="0" y1="232.5" x2="840" y2="232.5" stroke="#e5e5e5" stroke-width="1" />
+    <text x="24" y="252" dominant-baseline="central" class="mono" font-size="11" font-weight="400" fill="#6b6b6b">Lower is better · Apple M3 · Node v22 · React 19.3.1</text>
+    <text x="816" y="252" text-anchor="end" dominant-baseline="central" class="mono" font-size="11" font-weight="400" fill="#6b6b6b">node benchmarks/run.mjs</text>
+  </g>
+
+  <rect x="0.5" y="0.5" width="839" height="271" rx="8" stroke="#e5e5e5" stroke-width="1" />
+</svg>
