@@ -263,7 +263,7 @@ Install via `npx shadcn@latest add https://json.dentry.rocks/r/json-pulse.json` 
 
 ## Benchmarks (Apple M3, Node v22.22.2, React 19.3.1)
 
-- Dataset: 100,000–108,004 nodes (1.42 MiB JSON)
+- Third-party 300 KB `hugeJson.json` (11,746 nodes, 50 runs, from `react-json-view-lite-benchmark`): median 4.0 ms, P90 5.0 ms, 332 DOM elements (10.2× faster than `react-json-view-lite` at 40.7 ms / 53,563 DOM elements; 39.1× faster than `@uiw/react-json-view` at 155.9 ms)
 - 100,000 expanded nodes SSR render: 28.8 ms with 333 DOM elements (16.8× faster than `react-json-view-lite`, 81.5× faster than `@uiw/react-json-view`)
 - 200 KB / 500-chunk incremental streaming parse + diff: 15.07 ms, 0 throws (110.2× faster than `jsonrepair + JSON.parse`)
 - Full-tree search across 108k nodes: 7.7 ms; full flatten: 8.5 ms

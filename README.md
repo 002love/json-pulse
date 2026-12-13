@@ -153,6 +153,7 @@ Measured on **Apple M3 (8 cores, 8 GB RAM)**, Node `v22.22.2`, React `19.3.1` ([
 - `json-pulse` (full React 19 UI + core): **11.46 KB gzip** (0 runtime dependencies)
 - `json-pulse/core` (headless parser, diff, flatten, search): **6.28 KB gzip**
 - `json-pulse/styles.css`: **2.86 KB gzip**
+- **Third-party 300 KB `hugeJson.json` (50 runs, from `react-json-view-lite-benchmark`):** median **4.0 ms** (P90 **5.0 ms**, **332 DOM elements**) vs `react-json-view-lite` **40.7 ms** (`10.2×` slower, 53,563 DOM elements) and `@uiw/react-json-view` **155.9 ms** (`39.1×` slower).
 - **100,000 expanded nodes:** renders in **28.8 ms** with **333 DOM elements** (`16.8×` faster than `react-json-view-lite`, `81.5×` faster than `@uiw/react-json-view`).
 - **200 KB / 500-chunk stream:** incremental `append + diff` in **15.07 ms** with **0 errors** (`110.2×` faster than `jsonrepair + JSON.parse`).
 - **108,004 nodes (1.42 MiB JSON):** full-tree search in **7.7 ms**, full flatten in **8.5 ms**.

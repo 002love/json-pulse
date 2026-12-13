@@ -141,6 +141,13 @@ export interface ComparisonMetricRow {
  */
 export const COMPARISON_ROWS: readonly ComparisonMetricRow[] = [
   {
+    metric: '300 KB hugeJson (50 runs)',
+    pulse: { main: '4.0 ms', sub: 'p90 5.0 ms', strong: true },
+    lite: { main: '40.7 ms', sub: '10.2× slower' },
+    uiw: { main: '155.9 ms', sub: '39.1× slower' },
+    rjv: { main: '—', muted: true },
+  },
+  {
     metric: '100k nodes render',
     pulse: { main: '28.8 ms', strong: true },
     lite: { main: '484 ms', sub: '16.8× slower' },

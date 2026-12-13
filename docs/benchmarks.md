@@ -102,6 +102,18 @@ Even when only expanding to depth 2 (root + `items` array showing collapsed item
 
 > **Key takeaway:** On 100,000 expanded nodes, `json-pulse` keeps DOM output constant at **333 elements (19.5 KB HTML)** — rendering only the visible viewport + overscan rows (`height={420}`, `rowHeight={24}`, `overscan={10}`). Meanwhile, `react-json-view-lite` emits **433,333 DOM elements (20.0 MB HTML)** and `@uiw/react-json-view` emits **1,022,221 DOM elements (92.3 MB HTML)** — which in a real browser freezes main-thread layout, style recalc, and hydration.
 
+### 2c. Third-Party Dataset: `react-json-view-lite` `hugeJson.json` (`300.3 KB`, `11,746` nodes, 50 runs)
+
+To eliminate any synthetic-dataset bias, we also benchmarked against the exact [`hugeJson.json`](https://github.com/AnyRoad/react-json-view-lite-benchmark/blob/main/src/hugeJson.json) fixture from [`react-json-view-lite-benchmark`](https://github.com/AnyRoad/react-json-view-lite-benchmark) (vendored in [`benchmarks/fixtures/hugeJson.json`](../benchmarks/fixtures/hugeJson.json)) — fully expanded, **50 measured runs** per library in isolated processes:
+
+| Library | Min | Max | Average | Median (P50) | P90 | Relative (Median) | Rendered DOM Elements | HTML Output |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **`json-pulse` (virtualized)** | **2.6 ms** | **7.2 ms** | **3.9 ms** | **4.0 ms** | **5.0 ms** | **1.0× (fastest)** | **332** | **21.5 KB** |
+| `react-json-view-lite` | 39.1 ms | 81.3 ms | 46.9 ms | 40.7 ms | 61.2 ms | 10.2× slower | 53,563 (`161×`) | 2,638.5 KB |
+| `@uiw/react-json-view` | 151.3 ms | 256.4 ms | 172.2 ms | 155.9 ms | 222.5 ms | 39.1× slower | 121,602 (`366×`) | 11,004.0 KB |
+
+On `react-json-view-lite`'s own benchmark dataset, `json-pulse` is **10.2× faster at median** (**12.2× faster at P90**) and emits **161× fewer DOM elements**.
+
 ---
 
 ## 3. Bundle Size (Gzip) & Dependencies
