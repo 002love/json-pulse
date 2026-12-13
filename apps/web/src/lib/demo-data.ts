@@ -229,8 +229,8 @@ export const PASTE_PRESETS = {
   "tool": "search_registry",
   "timestamp": "2026-12-12T20:18:00.000Z",
   "results": [
-    { "name": "json-pulse", "gzipKb": 10.7, "deps": 0 },
-    { "name": "json-pulse/core", "gzipKb": 5.9, "deps": 0 }
+    { "name": "json-pulse", "gzipKb": 11.5, "deps": 0 },
+    { "name": "json-pulse/core", "gzipKb": 6.3, "deps": 0 }
   ],
   "notes": "Markdown code fences from LLM outputs are stripped automatically."
 }

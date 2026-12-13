@@ -1,6 +1,6 @@
 # json-pulse
 
-> DevTools-grade streaming JSON inspector for React 19. Streams incomplete/unclosed LLM JSON live, flashes changes like Chrome DevTools, and virtualizes 100,000+ nodes with zero runtime dependencies (10.7 KB gzip). Drop-in React 19 alternative to `react-json-view`.
+> DevTools-grade streaming JSON inspector for React 19. Streams incomplete/unclosed LLM JSON live, flashes changes like Chrome DevTools, and virtualizes 100,000+ nodes with zero runtime dependencies (11.5 KB gzip). Drop-in React 19 alternative to `react-json-view`.
 
 ## Install
 
@@ -51,7 +51,7 @@ export function ToolCallStream({ rawStream }: { rawStream: string }) {
 }
 ```
 
-## Headless Core (`json-pulse/core`, 5.9 KB gzip, 0 React deps)
+## Headless Core (`json-pulse/core`, 6.3 KB gzip, 0 React deps)
 
 ```ts
 import {

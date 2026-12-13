@@ -169,20 +169,20 @@ export function ComparisonTable() {
             200 KB stream, 500 chunks
           </span>
           <span className="font-mono text-[12px] tabular-nums text-[var(--fg-faint)]">
-            Node v26 · React 19.3.1
+            Apple M3 · Node v22 · React 19.3.1
           </span>
         </div>
 
         <div className="space-y-1.5 font-mono text-[13px] leading-[1.5] tabular-nums">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
             <span className="text-[var(--fg)] font-medium">json-pulse/core</span>
-            <span className="text-[var(--fg)] font-semibold">67 ms · 0 throws</span>
+            <span className="text-[var(--fg)] font-semibold">15.5 ms · 0 throws</span>
           </div>
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 text-[var(--fg-muted)]">
             <span>jsonrepair + JSON.parse</span>
             <span>
-              5,115 ms · 3 throws{' '}
-              <span className="text-[var(--fg-faint)]">(76.7× slower)</span>
+              1,660 ms · 3 throws{' '}
+              <span className="text-[var(--fg-faint)]">(107.4× slower)</span>
             </span>
           </div>
         </div>
