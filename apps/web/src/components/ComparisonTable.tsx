@@ -3,12 +3,42 @@ import {
   COMPARISON_ROWS,
   type ComparisonCell,
 } from '../lib/recipes';
+import { CheckIcon, CrossIcon } from './Icons';
+
+function CellIcon({
+  icon,
+  strong,
+  hasText,
+}: {
+  icon: 'check' | 'cross';
+  strong?: boolean;
+  hasText?: boolean;
+}) {
+  if (icon === 'check') {
+    return (
+      <span
+        className={`inline-flex items-center justify-end ${!hasText ? '-mr-[2px]' : ''} ${
+          strong ? 'text-[var(--fg)]' : 'text-[var(--fg-muted)]'
+        }`}
+      >
+        <CheckIcon className="w-4 h-4 shrink-0" />
+        <span className="sr-only">Supported</span>
+      </span>
+    );
+  }
+  return (
+    <span className={`inline-flex items-center justify-end ${!hasText ? '-mr-[2px]' : ''} text-[var(--fg-faint)]`}>
+      <CrossIcon className="w-3.5 h-3.5 shrink-0" />
+      <span className="sr-only">Not supported</span>
+    </span>
+  );
+}
 
 function CellValue({ cell }: { cell: ComparisonCell }) {
   return (
     <div className="flex flex-col items-end">
       <span
-        className={`font-mono text-[13px] tabular-nums ${
+        className={`inline-flex items-center justify-end gap-1 font-mono text-[13px] tabular-nums ${
           cell.muted
             ? 'text-[var(--fg-faint)]'
             : cell.strong
@@ -16,6 +46,7 @@ function CellValue({ cell }: { cell: ComparisonCell }) {
               : 'text-[var(--fg)]'
         }`}
       >
+        {cell.icon && <CellIcon icon={cell.icon} strong={cell.strong} hasText={Boolean(cell.main)} />}
         {cell.main}
       </span>
       {cell.sub && (
@@ -100,7 +131,7 @@ export function ComparisonTable() {
               {LIBRARIES.map((lib) => {
                 const cell = row[lib.key];
                 return (
-                  <div key={lib.key} className="flex items-baseline justify-between gap-3 py-1.5">
+                  <div key={lib.key} className="flex items-center justify-between gap-3 py-1.5">
                     <span
                       className={`font-mono text-[13px] ${
                         lib.highlight ? 'font-semibold text-[var(--fg)]' : 'text-[var(--fg-muted)]'
@@ -109,7 +140,7 @@ export function ComparisonTable() {
                       {lib.label}
                     </span>
                     <span
-                      className={`font-mono text-[13px] tabular-nums text-right ${
+                      className={`inline-flex items-center justify-end gap-1 font-mono text-[13px] tabular-nums text-right ${
                         cell.muted
                           ? 'text-[var(--fg-faint)]'
                           : cell.strong
@@ -117,6 +148,9 @@ export function ComparisonTable() {
                             : 'text-[var(--fg)]'
                       }`}
                     >
+                      {cell.icon && (
+                        <CellIcon icon={cell.icon} strong={cell.strong} hasText={Boolean(cell.main)} />
+                      )}
                       {cell.main}
                       {cell.sub ? ` · ${cell.sub}` : ''}
                     </span>
@@ -129,28 +163,46 @@ export function ComparisonTable() {
       </div>
 
       {/* Separate Streaming Parser Benchmark Callout (parser vs parser) */}
-      <div className="rounded-[8px] border border-[var(--border)] bg-[var(--bg-subtle)] px-4 py-3.5 space-y-1.5">
-        <p className="text-[15px] leading-[1.55] text-[var(--fg)]">
-          <span className="font-medium">200 KB stream, 500 chunks:</span>{' '}
-          <code className="font-mono text-[13px]">json-pulse/core</code>{' '}
-          <strong className="font-mono text-[13px] font-semibold">15.5 ms, 0 throws</strong>
-          <span className="text-[var(--fg-muted)]">
-            {' '}
-            vs <code className="font-mono text-[13px]">jsonrepair + JSON.parse</code> 1,660 ms, 3
-            throws (107.4× slower)
+      <div className="rounded-[8px] border border-[var(--border)] bg-[var(--bg-subtle)] px-5 py-4 space-y-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <span className="text-[13px] font-medium text-[var(--fg)]">
+            200 KB stream, 500 chunks
           </span>
-        </p>
-        <p className="font-mono text-[13px] text-[var(--fg-muted)]">
-          Apple M3 · Node v22 · React 19.3.1 · Reproduce:{' '}
+          <span className="font-mono text-[12px] tabular-nums text-[var(--fg-faint)]">
+            Apple M3 · Node v22 · React 19.3.1
+          </span>
+        </div>
+
+        <div className="space-y-1.5 font-mono text-[13px] leading-[1.5] tabular-nums">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
+            <span className="text-[var(--fg)] font-medium">json-pulse/core</span>
+            <span className="text-[var(--fg)] font-semibold">15.5 ms · 0 throws</span>
+          </div>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 text-[var(--fg-muted)]">
+            <span>jsonrepair + JSON.parse</span>
+            <span>
+              1,660 ms · 3 throws{' '}
+              <span className="text-[var(--fg-faint)]">(107.4× slower)</span>
+            </span>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-t border-[var(--border)] pt-3 text-[13px] text-[var(--fg-muted)]">
+          <span className="inline-flex items-center gap-2">
+            <span>Reproduce</span>
+            <code className="px-1.5 py-0.5 rounded-[5px] border border-[var(--border)] bg-[var(--bg)] font-mono text-[12px] text-[var(--fg)]">
+              node benchmarks/run.mjs
+            </code>
+          </span>
           <a
             href={BENCHMARK_REPORT_URL}
             target="_blank"
             rel="noreferrer"
-            className="text-[var(--fg)] underline underline-offset-4 hover:opacity-80"
+            className="font-mono text-[12px] text-[var(--fg)] underline underline-offset-4 hover:opacity-80 transition-opacity duration-150"
           >
-            node benchmarks/run.mjs → docs/benchmarks.md
+            docs/benchmarks.md
           </a>
-        </p>
+        </div>
       </div>
 
       {/* Honest trade-off note */}

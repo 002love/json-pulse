@@ -121,8 +121,9 @@ export const MIGRATION_DIFF = [
 ] as const;
 
 export interface ComparisonCell {
-  main: string;
+  main?: string;
   sub?: string;
+  icon?: 'check' | 'cross';
   strong?: boolean;
   muted?: boolean;
 }
@@ -163,21 +164,21 @@ export const COMPARISON_ROWS: readonly ComparisonMetricRow[] = [
   },
   {
     metric: 'React 18 / 19',
-    pulse: { main: '✓', strong: true },
-    lite: { main: '✓' },
-    uiw: { main: '✓' },
-    rjv: { main: '✗ peer deps', muted: true },
+    pulse: { icon: 'check', strong: true },
+    lite: { icon: 'check' },
+    uiw: { icon: 'check' },
+    rjv: { icon: 'cross', main: 'peer deps', muted: true },
   },
   {
     metric: 'Partial JSON stream',
-    pulse: { main: '✓', strong: true },
+    pulse: { icon: 'check', strong: true },
     lite: { main: '—', muted: true },
     uiw: { main: '—', muted: true },
     rjv: { main: '—', muted: true },
   },
   {
     metric: 'Live diff highlights',
-    pulse: { main: '✓', strong: true },
+    pulse: { icon: 'check', strong: true },
     lite: { main: '—', muted: true },
     uiw: { main: '—', muted: true },
     rjv: { main: '—', muted: true },
@@ -193,8 +194,8 @@ export const COMPARISON_ROWS: readonly ComparisonMetricRow[] = [
     metric: 'Inline value editing',
     pulse: { main: '—', muted: true },
     lite: { main: '—', muted: true },
-    uiw: { main: '✓' },
-    rjv: { main: '✓' },
+    uiw: { icon: 'check' },
+    rjv: { icon: 'check' },
   },
 ];
 
