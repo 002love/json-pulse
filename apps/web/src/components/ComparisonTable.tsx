@@ -1,4 +1,5 @@
 import {
+  BENCHMARK_GROUPS,
   BENCHMARK_REPORT_URL,
   COMPARISON_ROWS,
   type ComparisonCell,
@@ -27,7 +28,9 @@ function CellIcon({
     );
   }
   return (
-    <span className={`inline-flex items-center justify-end ${!hasText ? '-mr-[2px]' : ''} text-[var(--fg-faint)]`}>
+    <span
+      className={`inline-flex items-center justify-end ${!hasText ? '-mr-[2px]' : ''} text-[var(--fg-faint)]`}
+    >
       <CrossIcon className="w-3.5 h-3.5 shrink-0" />
       <span className="sr-only">Not supported</span>
     </span>
@@ -46,7 +49,9 @@ function CellValue({ cell }: { cell: ComparisonCell }) {
               : 'text-[var(--fg)]'
         }`}
       >
-        {cell.icon && <CellIcon icon={cell.icon} strong={cell.strong} hasText={Boolean(cell.main)} />}
+        {cell.icon && (
+          <CellIcon icon={cell.icon} strong={cell.strong} hasText={Boolean(cell.main)} />
+        )}
         {cell.main}
       </span>
       {cell.sub && (
@@ -67,10 +72,94 @@ const LIBRARIES = [
 
 export function ComparisonTable() {
   return (
-    <section id="compare" className="space-y-6">
-      <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-[var(--fg)]">Comparison</h2>
+    <section id="compare" className="space-y-8">
+      <h2 className="text-[20px] font-semibold tracking-[-0.02em] text-[var(--fg)]">
+        Benchmarks &amp; Comparison
+      </h2>
 
-      {/* Desktop: full 960px table-fixed — zero horizontal scrollbar */}
+      {/* 3-Column Small Multiples — clean trackless bars, zero extra chrome */}
+      <div className="space-y-3">
+        <div className="grid grid-cols-1 md:grid-cols-3 rounded-[8px] border border-[var(--border)] bg-[var(--bg)] divide-y md:divide-y-0 md:divide-x divide-[var(--border)]">
+          {BENCHMARK_GROUPS.map((group) => {
+            const maxMs = Math.max(...group.entries.map((entry) => entry.ms));
+            return (
+              <div key={group.id} className="p-5 flex flex-col justify-between gap-5">
+                <div className="space-y-1.5">
+                  <h3 className="text-[13px] font-medium text-[var(--fg-muted)]">{group.title}</h3>
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="text-[26px] font-semibold tracking-[-0.03em] leading-none tabular-nums text-[var(--fg)]">
+                      {group.headline}
+                    </span>
+                    <span className="text-[13px] text-[var(--fg-faint)]">faster</span>
+                  </div>
+                  <p className="font-mono text-[13px] tabular-nums text-[var(--fg-faint)]">
+                    {group.subtitle}
+                  </p>
+                </div>
+
+                <div className="space-y-3.5">
+                  {group.entries.map((entry) => {
+                    const widthPct = maxMs > 0 ? (entry.ms / maxMs) * 100 : 0;
+                    return (
+                      <div key={entry.label} className="space-y-1.5">
+                        <div className="flex items-baseline justify-between gap-2 font-mono text-[13px] leading-none tabular-nums">
+                          <span
+                            className={`truncate ${
+                              entry.highlight
+                                ? 'font-semibold text-[var(--fg)]'
+                                : 'text-[var(--fg-muted)]'
+                            }`}
+                          >
+                            {entry.label}
+                          </span>
+                          <span
+                            className={`shrink-0 ${
+                              entry.highlight
+                                ? 'font-semibold text-[var(--fg)]'
+                                : 'text-[var(--fg-muted)]'
+                            }`}
+                          >
+                            {entry.valueText}
+                          </span>
+                        </div>
+                        <div
+                          className={`h-[6px] rounded-[2px] min-w-[6px] ${
+                            entry.highlight
+                              ? 'bg-[var(--accent)]'
+                              : 'bg-[var(--border-strong)]/35'
+                          }`}
+                          style={{ width: `${widthPct}%` }}
+                          aria-hidden="true"
+                        />
+                      </div>
+                    );
+                  })}
+
+                  {group.footnote && (
+                    <p className="font-mono text-[13px] text-[var(--fg-faint)] pt-1">
+                      {group.footnote}
+                    </p>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 font-mono text-[13px] tabular-nums text-[var(--fg-faint)]">
+          <span>Lower is better · Apple M3 · Node v22 · React 19.3.1 · node benchmarks/run.mjs</span>
+          <a
+            href={BENCHMARK_REPORT_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="text-[var(--fg-muted)] hover:text-[var(--fg)] underline underline-offset-4 transition-colors duration-150"
+          >
+            Full report
+          </a>
+        </div>
+      </div>
+
+      {/* Capabilities & Bundle Matrix (Desktop: full 960px table-fixed) */}
       <div className="hidden md:block">
         <table className="w-full table-fixed border-collapse text-left">
           <colgroup>
@@ -119,7 +208,7 @@ export function ComparisonTable() {
         </table>
       </div>
 
-      {/* Mobile (< md): stacked metric cards — zero horizontal scrollbar */}
+      {/* Capabilities & Bundle Matrix (Mobile < md) */}
       <div className="md:hidden space-y-3">
         {COMPARISON_ROWS.map((row) => (
           <div
@@ -149,7 +238,11 @@ export function ComparisonTable() {
                       }`}
                     >
                       {cell.icon && (
-                        <CellIcon icon={cell.icon} strong={cell.strong} hasText={Boolean(cell.main)} />
+                        <CellIcon
+                          icon={cell.icon}
+                          strong={cell.strong}
+                          hasText={Boolean(cell.main)}
+                        />
                       )}
                       {cell.main}
                       {cell.sub ? ` · ${cell.sub}` : ''}
@@ -160,49 +253,6 @@ export function ComparisonTable() {
             </div>
           </div>
         ))}
-      </div>
-
-      {/* Separate Streaming Parser Benchmark Callout (parser vs parser) */}
-      <div className="rounded-[8px] border border-[var(--border)] bg-[var(--bg-subtle)] px-5 py-4 space-y-3">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <span className="text-[13px] font-medium text-[var(--fg)]">
-            200 KB stream, 500 chunks
-          </span>
-          <span className="font-mono text-[12px] tabular-nums text-[var(--fg-faint)]">
-            Apple M3 · Node v22 · React 19.3.1
-          </span>
-        </div>
-
-        <div className="space-y-1.5 font-mono text-[13px] leading-[1.5] tabular-nums">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
-            <span className="text-[var(--fg)] font-medium">json-pulse/core</span>
-            <span className="text-[var(--fg)] font-semibold">15.5 ms · 0 throws</span>
-          </div>
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 text-[var(--fg-muted)]">
-            <span>jsonrepair + JSON.parse</span>
-            <span>
-              1,660 ms · 3 throws{' '}
-              <span className="text-[var(--fg-faint)]">(107.4× slower)</span>
-            </span>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-t border-[var(--border)] pt-3 text-[13px] text-[var(--fg-muted)]">
-          <span className="inline-flex items-center gap-2">
-            <span>Reproduce</span>
-            <code className="px-1.5 py-0.5 rounded-[5px] border border-[var(--border)] bg-[var(--bg)] font-mono text-[12px] text-[var(--fg)]">
-              node benchmarks/run.mjs
-            </code>
-          </span>
-          <a
-            href={BENCHMARK_REPORT_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="font-mono text-[12px] text-[var(--fg)] underline underline-offset-4 hover:opacity-80 transition-opacity duration-150"
-          >
-            docs/benchmarks.md
-          </a>
-        </div>
       </div>
 
       {/* Honest trade-off note */}
