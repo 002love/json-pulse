@@ -78,6 +78,7 @@
       "heading": "Streaming Incomplete LLM Tool-Call JSON",
       "summary": "Demonstrates passing truncated JSON tokens wrapped in markdown fences directly into JsonInspector via the partial prop.",
       "input": "```json\n{\"call_id\":\"call_48f2\",\"tool\":\"search_inventory\",\"args\":{\"warehouse\":\"fra-1\",\"sku_prefix\":\"JP-\",\"in_stock_only\":true},\"partial_results\":[{\"sku\":\"JP-104\",\"qty\":42,\"status\":\"re",
+      "outputLanguage": "json",
       "output": "{\n  \"call_id\": \"call_48f2\",\n  \"tool\": \"search_inventory\",\n  \"args\": {\n    \"warehouse\": \"fra-1\",\n    \"sku_prefix\": \"JP-\",\n    \"in_stock_only\": true\n  },\n  \"partial_results\": [\n    {\n      \"sku\": \"JP-104\",\n      \"qty\": 42,\n      \"status\": \"re\"\n    }\n  ]\n}\n// parser status: \"streaming\" | fences stripped | active cursor at $.partial_results[0].status",
       "code": "import { JsonInspector } from 'json-pulse';\nimport 'json-pulse/styles.css';\n\nexport function ToolCallInspector({ rawChunk }: { rawChunk: string }) {\n  return (\n    <JsonInspector\n      partial={rawChunk}\n      expandDepth={3}\n      highlightChanges\n      followStream\n      height={420}\n    />\n  );\n}",
       "notes": [
@@ -94,6 +95,7 @@
       "heading": "Live Diff Flashing on Reactive JSON Updates",
       "summary": "Demonstrates automatic path-level diffing when a reactive object updates over WebSockets or polling intervals.",
       "input": "// Previous payload (t = 0s)\n{\"cluster\":\"eu-central\",\"healthy\":true,\"latency_ms\":18,\"active_jobs\":14}\n\n// Next payload (t = 1s)\n{\"cluster\":\"eu-central\",\"healthy\":true,\"latency_ms\":24,\"active_jobs\":15,\"last_event\":\"worker_scaled\"}",
+      "outputLanguage": "trace",
       "output": "Diff paths computed by computeDiff(prev, next):\n- $.latency_ms  -> updated (18 -> 24, amber flash)\n- $.active_jobs -> updated (14 -> 15, amber flash)\n- $.last_event  -> added (\"worker_scaled\", green flash)\n- $.cluster, $.healthy -> unchanged (no flash)",
       "code": "import { JsonInspector } from 'json-pulse';\nimport 'json-pulse/styles.css';\n\nexport function TelemetryViewer({ snapshot }: { snapshot: Record<string, unknown> }) {\n  return (\n    <JsonInspector\n      value={snapshot}\n      expandDepth={2}\n      highlightChanges\n      height={420}\n    />\n  );\n}",
       "notes": [
@@ -110,6 +112,7 @@
       "heading": "Virtualized 100,000+ Node JSON Tree & Full-Tree Search",
       "summary": "Demonstrates constant-DOM rendering and instant filtering over large nested JSON datasets without react-window or TanStack Virtual.",
       "input": "{\n  \"generated_at\": \"2026-12-14T00:00:00Z\",\n  \"records\": [\n    { \"id\": 0, \"service\": \"gateway\", \"status\": 200, \"duration_ms\": 11, \"region\": \"iad\" },\n    // ... 11,999 more objects (~108,000 total JSON nodes)\n  ]\n}",
+      "outputLanguage": "json",
       "output": "Inspector stats reported via onStatsChange:\n{\n  \"totalNodes\": 108003,\n  \"visibleRows\": 108003,\n  \"renderedRows\": 26,\n  \"status\": \"complete\"\n}\n// Only 26 DOM rows are mounted inside the 420px scroll viewport.",
       "code": "import { JsonInspector } from 'json-pulse';\nimport 'json-pulse/styles.css';\n\nexport function LargePayloadViewer({ data }: { data: unknown }) {\n  return (\n    <JsonInspector\n      value={data}\n      virtualized\n      searchable\n      expandDepth={2}\n      height={420}\n      onStatsChange={(stats) => console.log(stats.totalNodes, stats.renderedRows)}\n    />\n  );\n}",
       "notes": [

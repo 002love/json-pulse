@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { highlightToHtml } from '../src/lib/highlight.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const appDir = resolve(__dirname, '..');
@@ -15,6 +16,21 @@ function escapeHtml(str) {
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;');
+}
+
+const COPY_ICON_SVG =
+  '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>';
+
+const CHECK_ICON_SVG =
+  '<svg class="w-4 h-4 text-[var(--fg)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>';
+
+function renderCodeBlockHtml(code, language, { copyable = true } = {}) {
+  const highlighted = highlightToHtml(code, language);
+  const copyButton = copyable
+    ? `<button type="button" data-copy-code aria-label="Copy code" title="Copy code" class="absolute top-2.5 right-2.5 inline-flex items-center justify-center w-8 h-8 rounded-[6px] text-[var(--fg-muted)] hover:text-[var(--fg)] hover:bg-[var(--bg)] transition-colors duration-150 cursor-pointer"><span data-copy-icon>${COPY_ICON_SVG}</span><span data-check-icon style="display:none">${CHECK_ICON_SVG}</span></button>`
+    : '';
+  const padRight = copyable ? ' pr-12' : '';
+  return `<div class="relative rounded-[8px] border border-[var(--border)] bg-[var(--bg-subtle)]">${copyButton}<pre class="m-0 p-4${padRight} overflow-x-auto jp-clean-scroll font-mono text-[13px] leading-[1.65] text-[var(--fg)]"><code>${highlighted}</code></pre></div>`;
 }
 
 function renderRootHtml() {
@@ -79,9 +95,9 @@ function renderRootHtml() {
       <div class="space-y-4">
         <h3 class="text-[15px] font-semibold text-[var(--fg)]">${escapeHtml(docs.concreteExample.heading)}</h3>
         <p class="font-mono text-[12px] text-[var(--fg-faint)]">${escapeHtml(docs.concreteExample.inputLabel)}</p>
-        <pre class="m-0 p-4 rounded-[8px] border border-[var(--border)] bg-[var(--bg-subtle)] overflow-x-auto font-mono text-[13px] leading-[1.6]"><code>${escapeHtml(docs.concreteExample.input)}</code></pre>
+        ${renderCodeBlockHtml(docs.concreteExample.input, 'json', { copyable: false })}
         <p class="font-mono text-[12px] text-[var(--fg-faint)]">${escapeHtml(docs.concreteExample.outputLabel)}</p>
-        <pre class="m-0 p-4 rounded-[8px] border border-[var(--border)] bg-[var(--bg-subtle)] overflow-x-auto font-mono text-[13px] leading-[1.6]"><code>${escapeHtml(docs.concreteExample.output)}</code></pre>
+        ${renderCodeBlockHtml(docs.concreteExample.output, 'json', { copyable: false })}
       </div>
 
       <div class="space-y-3">
@@ -207,17 +223,17 @@ function renderExamplePageHtml(example, cssHref) {
 
           <section class="space-y-2.5">
             <h2 class="text-[16px] font-semibold text-[var(--fg)]">Input</h2>
-            <pre class="m-0 p-4 rounded-[8px] border border-[var(--border)] bg-[var(--bg-subtle)] overflow-x-auto font-mono text-[13px] leading-[1.6]"><code>${escapeHtml(example.input)}</code></pre>
+            ${renderCodeBlockHtml(example.input, 'json')}
           </section>
 
           <section class="space-y-2.5">
             <h2 class="text-[16px] font-semibold text-[var(--fg)]">Output</h2>
-            <pre class="m-0 p-4 rounded-[8px] border border-[var(--border)] bg-[var(--bg-subtle)] overflow-x-auto font-mono text-[13px] leading-[1.6]"><code>${escapeHtml(example.output)}</code></pre>
+            ${renderCodeBlockHtml(example.output, example.outputLanguage || 'json')}
           </section>
 
           <section class="space-y-2.5">
             <h2 class="text-[16px] font-semibold text-[var(--fg)]">React Code</h2>
-            <pre class="m-0 p-4 rounded-[8px] border border-[var(--border)] bg-[var(--bg-subtle)] overflow-x-auto font-mono text-[13px] leading-[1.6]"><code>${escapeHtml(example.code)}</code></pre>
+            ${renderCodeBlockHtml(example.code, 'tsx')}
           </section>
 
           <section class="space-y-2.5">
@@ -247,6 +263,30 @@ function renderExamplePageHtml(example, cssHref) {
         </div>
       </footer>
     </div>
+    <script>
+      (() => {
+        document.querySelectorAll('[data-copy-code]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const codeEl = btn.parentElement && btn.parentElement.querySelector('pre code');
+            if (!codeEl) return;
+            const text = Array.from(codeEl.children, (el) => el.textContent || '').join('\\n');
+            try {
+              navigator.clipboard && navigator.clipboard.writeText(text);
+            } catch {}
+            const copyIcon = btn.querySelector('[data-copy-icon]');
+            const checkIcon = btn.querySelector('[data-check-icon]');
+            if (copyIcon && checkIcon) {
+              copyIcon.style.display = 'none';
+              checkIcon.style.display = '';
+              window.setTimeout(() => {
+                copyIcon.style.display = '';
+                checkIcon.style.display = 'none';
+              }, 1200);
+            }
+          });
+        });
+      })();
+    </script>
   </body>
 </html>
 `;

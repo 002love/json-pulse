@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { tokenizeLine } from '../lib/highlight.mjs';
 import { MIGRATION_DIFF, RECIPES } from '../lib/recipes';
 import { CodeBlock } from './CodeBlock';
 
@@ -56,17 +57,29 @@ export function RecipesSection({ onToast }: RecipesSectionProps) {
         <h3 className="text-[15px] font-semibold text-[var(--fg)]">
           Migrating from react-json-view
         </h3>
-        <pre className="m-0 p-4 rounded-[8px] border border-[var(--border)] bg-[var(--bg-subtle)] overflow-x-auto jp-clean-scroll font-mono text-[13px] leading-[1.65]">
+        <pre className="m-0 p-4 rounded-[8px] border border-[var(--border)] bg-[var(--bg-subtle)] overflow-x-auto jp-clean-scroll font-mono text-[13px] leading-[1.65] text-[var(--fg)]">
           <code>
             {MIGRATION_DIFF.map((line, idx) => (
               <div
                 key={idx}
-                className={line.sign === '-' ? 'text-[var(--fg-muted)]' : 'text-[var(--fg)]'}
+                className={line.sign === '-' ? 'min-h-[1.65em] opacity-60' : 'min-h-[1.65em]'}
               >
-                <span className="inline-block w-4 select-none">
+                <span
+                  className={`inline-block w-4 select-none ${
+                    line.sign === '-' ? 'text-[var(--fg-muted)]' : 'tok-added'
+                  }`}
+                >
                   {line.sign === '-' ? '−' : '+'}
                 </span>
-                {line.text}
+                {tokenizeLine(line.text, 'tsx').map((token, tokIdx) =>
+                  token.cls ? (
+                    <span key={`${idx}-${tokIdx}`} className={token.cls}>
+                      {token.text}
+                    </span>
+                  ) : (
+                    token.text
+                  ),
+                )}
               </div>
             ))}
           </code>

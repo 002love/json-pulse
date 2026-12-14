@@ -232,7 +232,7 @@ export function App() {
 
         {/* Documentation, Worked Examples, and FAQ */}
         <div className="mt-24 md:mt-32">
-          <DocsAndFaqSection />
+          <DocsAndFaqSection onToast={showToast} />
         </div>
       </main>
 

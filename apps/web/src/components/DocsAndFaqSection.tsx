@@ -1,6 +1,11 @@
 import docsContent from '../lib/docs-content.json';
+import { CodeBlock } from './CodeBlock';
 
-export function DocsAndFaqSection() {
+interface DocsAndFaqSectionProps {
+  onToast?: (message: string) => void;
+}
+
+export function DocsAndFaqSection({ onToast }: DocsAndFaqSectionProps) {
   return (
     <div className="space-y-20">
       {/* Overview, Formats, Concrete Example, Limitations, How to Use */}
@@ -37,17 +42,21 @@ export function DocsAndFaqSection() {
               <p className="mb-1.5 font-mono text-[12px] text-[var(--fg-faint)]">
                 {docsContent.concreteExample.inputLabel}
               </p>
-              <pre className="m-0 p-4 rounded-[8px] border border-[var(--border)] bg-[var(--bg-subtle)] overflow-x-auto jp-clean-scroll font-mono text-[13px] leading-[1.6] text-[var(--fg)]">
-                <code>{docsContent.concreteExample.input}</code>
-              </pre>
+              <CodeBlock
+                code={docsContent.concreteExample.input}
+                language="json"
+                onCopied={onToast}
+              />
             </div>
             <div>
               <p className="mb-1.5 font-mono text-[12px] text-[var(--fg-faint)]">
                 {docsContent.concreteExample.outputLabel}
               </p>
-              <pre className="m-0 p-4 rounded-[8px] border border-[var(--border)] bg-[var(--bg-subtle)] overflow-x-auto jp-clean-scroll font-mono text-[13px] leading-[1.6] text-[var(--fg)]">
-                <code>{docsContent.concreteExample.output}</code>
-              </pre>
+              <CodeBlock
+                code={docsContent.concreteExample.output}
+                language="json"
+                onCopied={onToast}
+              />
             </div>
           </div>
         </div>
