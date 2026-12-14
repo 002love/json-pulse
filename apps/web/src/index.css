@@ -220,6 +220,18 @@
 .tok-com {
   color: #6b6b6b;
 }
+.tok-key {
+  color: var(--fg);
+}
+.tok-punc {
+  color: var(--fg-faint);
+}
+.tok-added {
+  color: #297a3a;
+}
+.tok-updated {
+  color: #a35200;
+}
 
 .dark .tok-kw {
   color: #ff4d8d;
@@ -238,6 +250,18 @@
 }
 .dark .tok-com {
   color: #7d7d7d;
+}
+.dark .tok-key {
+  color: #ededed;
+}
+.dark .tok-punc {
+  color: var(--fg-faint);
+}
+.dark .tok-added {
+  color: #62c073;
+}
+.dark .tok-updated {
+  color: #f5a524;
 }
 
 /* Byte timeline scrubber: 2px track, 12px accent thumb */
